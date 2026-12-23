@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Трекер самочувствия и курсов</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f0f5f1; color: #1b2620; }
+    .hero { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; padding: 18px; border-radius: 16px; margin-bottom: 14px; }
+    .hero h1 { margin: 0 0 4px 0; font-size: 19px; }
+    .hero p { margin: 0; font-size: 12px; opacity: 0.9; }
+    .section-title { font-size: 14px; font-weight: 700; color: #1b5e20; margin: 14px 0 8px 2px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .course-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .course-meta { font-size: 12px; color: #5c6b62; margin-bottom: 8px; }
+    .progress-bg { width: 100%; height: 8px; background: #e2ebe4; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; background: #2e7d32; transition: width 0.3s; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; display: block; text-decoration: none; }
+    .btn-primary { background: #2e7d32; color: #fff; }
+    .btn-done { background: #e2ebe4; color: #2e7d32; }
+    .btn-consult { background: #0f766e; color: #fff; margin-top: 12px; }
+    .slider-row { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: #2e7d32; }
+    .input-note { width: 100%; padding: 10px; border: 1px solid #cdd8d0; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+    .log-item { font-size: 12px; padding: 8px 0; border-bottom: 1px solid #eef3ef; }
+    .log-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>🌿 Дневник энергии и курсов</h1>
+    <p>Персональный трекер самочувствия • ИП Лоскутов М. В.</p>
+  </div>
+
+  <div class="section-title">💊 Мои программы на сегодня (<span id="todayLabel">...</span>)</div>
+  <div id="coursesList"><div class="card">Загрузка программ...</div></div>
+
+  <div class="section-title">📊 Быстрый чек-ин самочувствия</div>
+  <div class="card">
+    <div class="slider-row">
+      <div class="slider-head"><span>⚡ Уровень энергии</span><span id="valEnergy">8 / 10</span></div>
+      <input type="range" id="inEnergy" min="1" max="10" value="8" oninput="document.getElementById('valEnergy').innerText = this.value + ' / 10'">
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><span>😴 Качество сна</span><span id="valSleep">8 / 10</span></div>
+      <input type="range" id="inSleep" min="1" max="10" value="8" oninput="document.getElementById('valSleep').innerText = this.value + ' / 10'">
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><span>💧 Вода (стаканов за день)</span><span id="valWater">6 шт.</span></div>
+      <input type="range" id="inWater" min="0" max="15" value="6" oninput="document.getElementById('valWater').innerText = this.value + ' шт.'">
+    </div>
+    <input type="text" class="input-note" id="inNote" placeholder="Заметка о самочувствии или показателях...">
+    <button class="btn btn-primary" id="saveBtn" onclick="submitCheckIn()">Сохранить запись в дневник</button>
+  </div>
+
+  <div class="section-title">🕒 Последние отметки в дневнике</div>
+  <div class="card" id="logsList">Пока нет записей</div>
+
+  <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
+
+  <script>
+    // ВСТАВЬ СЮДА URL ТВОЕГО РАЗВЁРНУТОГО СКРИПТА GOOGLE APPS SCRIPT (заканчивается на /exec):
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
+
+    async function callApi(payload = null) {
+      try {
+        const options = payload
+          ? { method: 'POST', body: JSON.stringify(payload) }
+          : { method: 'GET' };
+        const res = await fetch(API_URL, options);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          renderAll(json.data);
+        } else {
+          console.error('Ошибка сервера:', json.message);
+        }
+      } catch (e) {
+        console.error('Ошибка сети:', e);
+      }
+    }
+
+    function renderAll(state) {
+      document.getElementById('todayLabel').innerText = state.todayStr;
+      document.getElementById('consultLink').href = state.consultantUrl;
+
+      const cBox = document.getElementById('coursesList');
+      cBox.innerHTML = state.courses.map(c => {
+        const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
+        return `
+          <div class="card">
+            <div class="course-name">${c.name}</div>
+            <div class="course-meta">🕒 Рекомендуемый приём: ${c.time} • Пройдено: <b>${c.doneDays} из ${c.totalDays} дн.</b> (${pct}%)</div>
+            <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <button class="btn ${c.doneToday ? 'btn-done' : 'btn-primary'}" ${c.doneToday ? 'disabled' : ''} onclick="checkCourse(${c.rowIndex}, this)">
+              ${c.doneToday ? '✅ Приём сегодня отмечен' : '✔ Отметить приём сегодня'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const lBox = document.getElementById('logsList');
+      if (!state.recentLogs || state.recentLogs.length === 0) {
+        lBox.innerHTML = 'Пока нет записей за сегодня';
+      } else {
+        lBox.innerHTML = state.recentLogs.map(l => `
+          <div class="log-item">
+            <b>${l.date}</b> — ⚡ Энергия: ${l.energy}/10 | 😴 Сон: ${l.sleep}/10 | 💧 Вода: ${l.water} ст.
+            ${l.note ? `<br><i>«${l.note}»</i>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    async function checkCourse(rowIndex, btn) {
+      btn.disabled = true;
+      btn.innerText = 'Отмечаем...';
+      await callApi({ action: 'markCourse', rowIndex: rowIndex });
+    }
+
+    async function submitCheckIn() {
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.innerText = 'Сохраняем...';
+      const e = document.getElementById('inEnergy').value;
+      const s = document.getElementById('inSleep').value;
+      const w = document.getElementById('inWater').value;
+      const n = document.getElementById('inNote').value;
+      
+      await callApi({ action: 'saveCheckIn', energy: e, sleep: s, water: w, note: n });
+      
+      document.getElementById('inNote').value = '';
+      btn.disabled = false;
+      btn.innerText = '✅ Запись сохранена!';
+      setTimeout(() => { btn.innerText = 'Сохранить запись в дневник'; }, 2000);
+    }
+
+    window.onload = () => callApi();
+  </script>
+</body>
+</html>
