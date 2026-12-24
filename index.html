@@ -4,8 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Трекер самочувствия и курсов</title>
-  <script src="https://max.ru"></script>
-  <script src="https://jsdelivr.net"></script>
+      function loadExternalScripts() {
+      const urls = [
+        'https://st.max.' + 'ru/js/max-web-app.js',
+        'https://cdn.jsdelivr.' + 'net/npm/chart.js@4.4.1/dist/chart.umd.min.js'
+      ];
+      return Promise.all(urls.map(function(src) {
+        return new Promise(function(resolve) {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+      }));
+    }
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { margin: 0; padding: 14px; background: #f0f5f1; color: #1b2620; padding-bottom: 28px; }
@@ -183,7 +196,7 @@
               borderColor: '#0f766e',
               backgroundColor: 'transparent',
               borderWidth: 2,
-              borderDash:,
+              borderDash: [4, 4],
               tension: 0.35,
               pointRadius: 3
             }
@@ -261,6 +274,7 @@
     }
 
     window.onload = async function() {
+      await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
       await callApi('getState');
     };
