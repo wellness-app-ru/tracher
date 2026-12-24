@@ -62,32 +62,39 @@
 
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
 
-  <script>
-    // ВСТАВЬ СЮДА СВОЙ URL ИЗ GOOGLE APPS SCRIPT:
+    <script>
+    // https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec:
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
 
-    // Определяем ID и Имя пользователя из MAX (или создаём резервный ID для браузера)
-    function getUserIdentity() {
-      try {
-        if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.user) {
-          const u = window.WebApp.initDataUnsafe.user;
-          window.WebApp.ready();
-          return {
-            userId: 'max_' + u.id,
-            userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Пользователь MAX'
-          };
-        }
-      } catch (e) { console.log('SDK MAX не активен:', e); }
+    let CURRENT_USER = null;
 
-      let localId = localStorage.getItem('tracker_guest_id');
-      if (!localId) {
-        localId = 'web_' + Math.random().toString(36).substring(2, 10);
-        localStorage.setItem('tracker_guest_id', localId);
-      }
-      return { userId: localId, userName: 'Гость (Браузер)' };
+    // Ждём инициализацию MAX WebApp Bridge и определяем ID и Имя пользователя
+    function detectMaxUser() {
+      return new Promise((resolve) => {
+        let attempts = 0;
+        const timer = setInterval(() => {
+          attempts++;
+          const wa = window.WebApp || (window.Telegram && window.Telegram.WebApp);
+          if (wa && wa.initDataUnsafe && wa.initDataUnsafe.user) {
+            clearInterval(timer);
+            if (wa.ready) wa.ready();
+            const u = wa.initDataUnsafe.user;
+            resolve({
+              userId: 'max_' + u.id,
+              userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Клиент MAX'
+            });
+          } else if (attempts >= 15) { // Ждём до 1.5 секунд
+            clearInterval(timer);
+            let localId = localStorage.getItem('tracker_guest_id');
+            if (!localId) {
+              localId = 'web_' + Math.random().toString(36).substring(2, 10);
+              localStorage.setItem('tracker_guest_id', localId);
+            }
+            resolve({ userId: localId, userName: 'Гость' });
+          }
+        }, 100);
+      });
     }
-
-    const CURRENT_USER = getUserIdentity();
 
     async function callApi(action = 'getState', extraData = {}) {
       try {
@@ -104,8 +111,6 @@
         const json = await res.json();
         if (json.status === 'ok') {
           renderAll(json.data);
-        } else {
-          console.error('Ошибка сервера:', json.message);
         }
       } catch (e) {
         console.error('Ошибка сети:', e);
@@ -115,7 +120,7 @@
     function renderAll(state) {
       document.getElementById('todayLabel').innerText = state.todayStr;
       document.getElementById('consultLink').href = state.consultantUrl;
-      if (CURRENT_USER.userName && !CURRENT_USER.userName.startsWith('Гость')) {
+      if (CURRENT_USER && CURRENT_USER.userName !== 'Гость') {
         document.getElementById('userGreeting').innerText = `Привет, ${CURRENT_USER.userName}! • ИП Лоскутов М. В.`;
       }
 
@@ -135,7 +140,7 @@
       }).join('');
 
       const lBox = document.getElementById('logsList');
-      const displayLogs = (state.recentLogs || []).slice(0, 5); // Показываем 5 последних текстом
+      const displayLogs = (state.recentLogs || []).slice(0, 5);
       if (displayLogs.length === 0) {
         lBox.innerHTML = 'Пока нет записей за сегодня';
       } else {
@@ -170,7 +175,10 @@
       setTimeout(() => { btn.innerText = 'Сохранить запись в дневник'; }, 2000);
     }
 
-    window.onload = () => callApi('getState');
+    window.onload = async () => {
+      CURRENT_USER = await detectMaxUser();
+      await callApi('getState');
+    };
   </script>
 </body>
 </html>
