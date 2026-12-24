@@ -9,7 +9,7 @@
       --primary: #0f3d2e;
       --accent: #165b44;
       --accent-soft: #e6f2ed;
-      --teal: #c58f2a;
+      --gold: #c58f2a;
       --bg: #f6f5f0;
       --card: #ffffff;
       --text: #13211c;
@@ -19,7 +19,6 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 32px; }
     
-    /* Шапка */
     .hero {
       background: linear-gradient(135deg, #0b2e22 0%, #165b44 100%);
       color: #fff; padding: 20px; border-radius: 22px; margin-bottom: 18px;
@@ -29,37 +28,54 @@
     }
     .hero::after {
       content: ''; position: absolute; top: -30px; right: -30px; width: 110px; height: 110px;
-      background: rgba(255,255,255,0.08); border-radius: 50%;
+      background: rgba(255,255,255,0.07); border-radius: 50%;
     }
     .hero h1 { margin: 0 0 6px 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .hero p { margin: 0; font-size: 12.5px; opacity: 0.88; }
+    .hero p { margin: 0; font-size: 12.5px; opacity: 0.9; }
 
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; }
     .section-title { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+    .head-actions { display: flex; align-items: center; gap: 6px; }
     .date-badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 20px; }
+    .manage-btn {
+      font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); border: none;
+      padding: 5px 11px; border-radius: 20px; cursor: pointer;
+    }
 
-    /* Карточки */
     .card {
       background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px;
       box-shadow: 0 4px 16px rgba(16, 36, 24, 0.04); border: 1px solid rgba(255,255,255,0.8);
     }
-    .course-name { font-weight: 700; font-size: 15px; margin-bottom: 6px; line-height: 1.3; }
+    .course-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .course-name { font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .del-course-btn {
+      background: #f3f4f1; border: none; color: #8c9691; width: 24px; height: 24px; border-radius: 50%;
+      font-size: 12px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
     .course-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
     .progress-bg { width: 100%; height: 8px; background: #e8efe9; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #2e7d32, #43a047); border-radius: 99px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #165b44, #258564); border-radius: 99px; transition: width 0.4s ease; }
 
-    /* Кнопки */
+    .setup-panel { display: none; border: 1.5px solid #d4a338; background: #fcfbf7; }
+    .setup-panel.open { display: block; }
+    .preset-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
+    .preset-title { font-weight: 700; font-size: 14px; color: var(--primary); margin-bottom: 3px; }
+    .preset-desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .preset-items { font-size: 11.5px; color: var(--text); margin-bottom: 10px; padding-left: 12px; border-left: 2px solid #d4a338; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .form-label { font-size: 11.5px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+
     .btn {
       width: 100%; padding: 13px; border: none; border-radius: 14px; font-size: 14px; font-weight: 600;
       cursor: pointer; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px;
       text-decoration: none; transition: transform 0.12s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(46, 125, 50, 0.22); }
+    .btn-sm { padding: 9px 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(22, 91, 68, 0.22); }
     .btn-done { background: var(--accent-soft); color: var(--accent); cursor: default; }
     .btn-consult { background: linear-gradient(135deg, #b88321, #d4a338); color: #fff; margin-top: 14px; box-shadow: 0 4px 12px rgba(184, 131, 33, 0.25); }
 
-    /* Слайдеры и вода */
     .metric-box { background: #f8faf8; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
     .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
     .val-pill { background: #fff; padding: 3px 10px; border-radius: 10px; font-weight: 700; color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
@@ -70,18 +86,16 @@
       width: 38px; height: 38px; border-radius: 12px; border: none; background: #fff; color: #0284c7;
       font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     }
-    .water-btn:active { transform: scale(0.93); }
     .water-bar-wrap { flex: 1; }
     .water-bar-bg { height: 8px; background: #e0f2fe; border-radius: 99px; overflow: hidden; }
     .water-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #0284c7); border-radius: 99px; transition: width 0.25s; }
 
-    .input-note {
-      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px;
-      font-size: 13.5px; margin-bottom: 12px; background: #f8faf8; outline: none; transition: 0.2s;
+    .input-field {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px;
+      font-size: 13.5px; margin-bottom: 10px; background: #fff; outline: none;
     }
-    .input-note:focus { border-color: var(--accent); background: #fff; }
+    .input-field:focus { border-color: var(--accent); }
 
-    /* Аналитика и график */
     .tabs { display: flex; background: #e4ebe6; padding: 3px; border-radius: 10px; gap: 2px; }
     .tab-btn {
       border: none; background: transparent; padding: 5px 10px; border-radius: 8px; font-size: 11.5px;
@@ -95,7 +109,6 @@
     .stat-mini-val { font-size: 16px; font-weight: 800; color: var(--text); }
     .chart-box { position: relative; height: 195px; width: 100%; }
 
-    /* История */
     .log-item { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
     .log-item:last-child { border-bottom: none; padding-bottom: 0; }
     .log-top { display: flex; justify-content: space-between; align-items: center; }
@@ -117,9 +130,44 @@
 
   <div class="section-head">
     <div class="section-title">💊 Мои программы</div>
-    <div class="date-badge" id="todayLabel">Сегодня</div>
+    <div class="head-actions">
+      <span class="date-badge" id="todayLabel">Сегодня</span>
+      <button type="button" class="manage-btn" onclick="toggleSetupPanel()">+ Настроить</button>
+    </div>
   </div>
-  <div id="coursesList"><div class="card" style="text-align:center;color:#64746b;">Загрузка программ...</div></div>
+
+  <div class="card setup-panel" id="setupPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="stTabPresets" onclick="switchSetupTab('presets')">Готовые программы</button>
+        <button type="button" class="tab-btn" id="stTabCustom" onclick="switchSetupTab('custom')">Свой курс</button>
+      </div>
+      <button type="button" class="del-course-btn" onclick="toggleSetupPanel()">✕</button>
+    </div>
+
+    <div id="setupPresetsBox">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Выберите готовую программу — она заменит текущий список:</div>
+      <div id="presetsList">Загрузка каталога...</div>
+    </div>
+
+    <div id="setupCustomBox" style="display:none;">
+      <label class="form-label">Название комплекса или продукта</label>
+      <input type="text" class="input-field" id="newCourseName" placeholder="Например: НовоМин или Омега-3">
+      <div class="form-row">
+        <div>
+          <label class="form-label">Время напоминания</label>
+          <input type="time" class="input-field" id="newCourseTime" value="09:00" style="margin-bottom:0;">
+        </div>
+        <div>
+          <label class="form-label">Длительность (дней)</label>
+          <input type="number" class="input-field" id="newCourseDays" value="30" min="1" max="365" style="margin-bottom:0;">
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="addCustomBtn" onclick="submitCustomCourse()">+ Добавить в мои программы</button>
+    </div>
+  </div>
+
+  <div id="coursesList"><div class="card" style="text-align:center;color:#61706a;">Загрузка программ...</div></div>
 
   <div class="section-head">
     <div class="section-title">📊 Чек-ин самочувствия</div>
@@ -156,7 +204,7 @@
       <input type="hidden" id="inWater" value="6">
     </div>
 
-    <input type="text" class="input-note" id="inNote" placeholder="Заметка о самочувствии или приёме...">
+    <input type="text" class="input-field" id="inNote" placeholder="Заметка о самочувствии или приёме...">
     <button class="btn btn-primary" id="saveBtn" onclick="submitCheckIn()">Сохранить запись в дневник</button>
   </div>
 
@@ -190,16 +238,28 @@
   <div class="section-head">
     <div class="section-title">🕒 История дневника</div>
   </div>
-  <div class="card" id="logsList" style="color:#64746b;font-size:13px;">Пока нет записей</div>
+  <div class="card" id="logsList" style="color:#61706a;font-size:13px;">Пока нет записей</div>
 
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
 
     let CURRENT_USER = null;
-    let ALL_LOGS = [];
+    let ALL_LOGS = new Array();
     let CHART_LIMIT = 7;
     let chartInstance = null;
+
+    function toggleSetupPanel() {
+      const p = document.getElementById('setupPanel');
+      p.classList.toggle('open');
+    }
+
+    function switchSetupTab(tab) {
+      document.getElementById('stTabPresets').className = tab === 'presets' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('stTabCustom').className = tab === 'custom' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('setupPresetsBox').style.display = tab === 'presets' ? 'block' : 'none';
+      document.getElementById('setupCustomBox').style.display = tab === 'custom' ? 'block' : 'none';
+    }
 
     function updateSlider(type, val) {
       val = Number(val);
@@ -326,8 +386,8 @@
       if (chartInstance) chartInstance.destroy();
 
       const grad = ctx.createLinearGradient(0, 0, 0, 190);
-      grad.addColorStop(0, 'rgba(46, 125, 50, 0.25)');
-      grad.addColorStop(1, 'rgba(46, 125, 50, 0.0)');
+      grad.addColorStop(0, 'rgba(22, 91, 68, 0.25)');
+      grad.addColorStop(1, 'rgba(22, 91, 68, 0.0)');
 
       chartInstance = new Chart(ctx, {
         type: 'line',
@@ -364,8 +424,8 @@
             legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11, weight: '600' } } }
           },
           scales: {
-            y: { min: 0, max: 10, grid: { color: '#eef3ef' }, ticks: { stepSize: 2, font: { size: 10 }, color: '#64746b' } },
-            x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#64746b' } }
+            y: { min: 0, max: 10, grid: { color: '#eef3ef' }, ticks: { stepSize: 2, font: { size: 10 }, color: '#61706a' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#61706a' } }
           }
         }
       });
@@ -384,21 +444,41 @@
         document.getElementById('userGreeting').innerText = 'Привет, ' + CURRENT_USER.userName + '! • ИП Лоскутов М. В.';
       }
 
-      const cBox = document.getElementById('coursesList');
-      cBox.innerHTML = state.courses.map(function(c) {
-        const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
-        const btnClass = c.doneToday ? 'btn-done' : 'btn-primary';
-        const btnDisabled = c.doneToday ? 'disabled' : '';
-        const btnText = c.doneToday ? '✅ Приём сегодня отмечен' : '✔ Отметить приём сегодня';
-        return '<div class="card">' +
-          '<div class="course-name">' + c.name + '</div>' +
-          '<div class="course-meta"><span>🕒 Приём в ' + c.time + '</span><span><b>' + c.doneDays + ' / ' + c.totalDays + ' дн.</b> (' + pct + '%)</span></div>' +
-          '<div class="progress-bg"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-          '<button class="btn ' + btnClass + '" ' + btnDisabled + ' onclick="checkCourse(' + c.rowIndex + ', this)">' + btnText + '</button>' +
-        '</div>';
-      }).join('');
+      const pBox = document.getElementById('presetsList');
+      if (state.presets && state.presets.length > 0) {
+        pBox.innerHTML = state.presets.map(function(p) {
+          const itemsText = p.items.map(function(it) { return '• ' + it.name + ' (' + it.time + ')'; }).join('<br>');
+          return '<div class="preset-card">' +
+            '<div class="preset-title">' + p.title + '</div>' +
+            '<div class="preset-desc">' + p.desc + '</div>' +
+            '<div class="preset-items">' + itemsText + '</div>' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="choosePreset(\'' + p.id + '\', this)">Выбрать эту программу</button>' +
+          '</div>';
+        }).join('');
+      }
 
-      ALL_LOGS = state.recentLogs || [];
+      const cBox = document.getElementById('coursesList');
+      if (!state.courses || state.courses.length === 0) {
+        cBox.innerHTML = '<div class="card" style="text-align:center;color:#61706a;">Нажмите «+ Настроить» сверху, чтобы выбрать программу</div>';
+      } else {
+        cBox.innerHTML = state.courses.map(function(c) {
+          const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
+          const btnClass = c.doneToday ? 'btn-done' : 'btn-primary';
+          const btnDisabled = c.doneToday ? 'disabled' : '';
+          const btnText = c.doneToday ? '✅ Приём сегодня отмечен' : '✔ Отметить приём сегодня';
+          return '<div class="card">' +
+            '<div class="course-top">' +
+              '<div class="course-name">' + c.name + '</div>' +
+              '<button type="button" class="del-course-btn" title="Убрать курс" onclick="removeCourse(' + c.rowIndex + ', this)">✕</button>' +
+            '</div>' +
+            '<div class="course-meta"><span>🕒 Приём в ' + c.time + '</span><span><b>' + c.doneDays + ' / ' + c.totalDays + ' дн.</b> (' + pct + '%)</span></div>' +
+            '<div class="progress-bg"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+            '<button class="btn ' + btnClass + '" ' + btnDisabled + ' onclick="checkCourse(' + c.rowIndex + ', this)">' + btnText + '</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      ALL_LOGS = state.recentLogs || new Array();
       renderAnalytics();
 
       const lBox = document.getElementById('logsList');
@@ -421,6 +501,35 @@
           '</div>';
         }).join('');
       }
+    }
+
+    async function choosePreset(presetId, btn) {
+      btn.disabled = true;
+      btn.innerText = 'Применяем...';
+      await callApi('applyPreset', { presetId: presetId });
+      document.getElementById('setupPanel').classList.remove('open');
+    }
+
+    async function submitCustomCourse() {
+      const name = document.getElementById('newCourseName').value;
+      if (!name.trim()) return;
+      const btn = document.getElementById('addCustomBtn');
+      btn.disabled = true;
+      btn.innerText = 'Добавляем...';
+      await callApi('addCustomCourse', {
+        name: name,
+        time: document.getElementById('newCourseTime').value,
+        days: document.getElementById('newCourseDays').value
+      });
+      document.getElementById('newCourseName').value = '';
+      btn.disabled = false;
+      btn.innerText = '+ Добавить в мои программы';
+      document.getElementById('setupPanel').classList.remove('open');
+    }
+
+    async function removeCourse(rowIndex, btn) {
+      btn.disabled = true;
+      await callApi('deleteCourse', { rowIndex: rowIndex });
     }
 
     async function checkCourse(rowIndex, btn) {
