@@ -62,35 +62,56 @@
 
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
 
-    <script>
+  <script>
     // https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec:
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
 
     let CURRENT_USER = null;
 
-    // Ждём инициализацию MAX WebApp Bridge и определяем ID и Имя пользователя
+    // Извлекаем пользователя из initDataUnsafe ИЛИ напрямую из строки initData
+    function parseMaxUser(wa) {
+      if (!wa) return null;
+      if (wa.initDataUnsafe && wa.initDataUnsafe.user && wa.initDataUnsafe.user.id) {
+        return wa.initDataUnsafe.user;
+      }
+      if (wa.initData && typeof wa.initData === 'string') {
+        try {
+          const params = new URLSearchParams(wa.initData);
+          const userStr = params.get('user');
+          if (userStr) return JSON.parse(userStr);
+        } catch (e) {}
+      }
+      return null;
+    }
+
     function detectMaxUser() {
       return new Promise((resolve) => {
         let attempts = 0;
         const timer = setInterval(() => {
           attempts++;
           const wa = window.WebApp || (window.Telegram && window.Telegram.WebApp);
-          if (wa && wa.initDataUnsafe && wa.initDataUnsafe.user) {
+          const u = parseMaxUser(wa);
+          
+          if (u && u.id) {
             clearInterval(timer);
             if (wa.ready) wa.ready();
-            const u = wa.initDataUnsafe.user;
             resolve({
               userId: 'max_' + u.id,
-              userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Клиент MAX'
+              userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Клиент MAX',
+              source: 'MAX SDK'
             });
-          } else if (attempts >= 15) { // Ждём до 1.5 секунд
+          } else if (attempts >= 20) { // Ждём до 2 секунд
             clearInterval(timer);
             let localId = localStorage.getItem('tracker_guest_id');
             if (!localId) {
               localId = 'web_' + Math.random().toString(36).substring(2, 10);
               localStorage.setItem('tracker_guest_id', localId);
             }
-            resolve({ userId: localId, userName: 'Гость' });
+            resolve({
+              userId: localId,
+              userName: 'Гость',
+              source: wa ? 'WebApp есть, но user пуст' : 'Открыто вне MAX'
+            });
           }
         }, 100);
       });
@@ -177,6 +198,12 @@
 
     window.onload = async () => {
       CURRENT_USER = await detectMaxUser();
+      // Выводим техническую метку в самый низ страницы для проверки
+      const debugEl = document.createElement('div');
+      debugEl.style.cssText = 'text-align:center; font-size:10px; color:#8a9990; margin-top:12px;';
+      debugEl.innerText = `Профиль: ${CURRENT_USER.userId} (${CURRENT_USER.source})`;
+      document.body.appendChild(debugEl);
+
       await callApi('getState');
     };
   </script>
