@@ -17,7 +17,7 @@
       --border: #e5e4dc;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 92px; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 110px; }
     .hero {
       background: linear-gradient(135deg, #0b2e22 0%, #165b44 100%);
       color: #fff; padding: 20px; border-radius: 22px; margin-bottom: 14px;
@@ -31,11 +31,12 @@
     }
     .hero h1 { margin: 0 0 6px 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
     .hero p { margin: 0; font-size: 12.5px; opacity: 0.9; }
-        .main-nav {
+      .main-nav {
       position: fixed;
-      bottom: 12px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 12px));
       left: 16px;
       right: 16px;
+      width: auto;
       max-width: 448px;
       margin: 0 auto;
       z-index: 900;
@@ -46,8 +47,9 @@
       -webkit-backdrop-filter: blur(8px);
       padding: 5px;
       border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(15, 61, 46, 0.14);
+      box-shadow: 0 8px 24px rgba(15, 61, 46, 0.16);
     }
+
     .nav-pill {
       border: none; background: transparent; padding: 10px 6px; border-radius: 12px;
       font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s;
