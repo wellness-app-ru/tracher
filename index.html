@@ -333,11 +333,11 @@
       <button class="btn btn-primary" id="saveBtn" onclick="submitCheckIn()">Сохранить запись в дневник</button>
     </div>
     <div id="analyticsSection" style="display:none;">
-      <div class="section-head">
-        <div class="section-title">📈 Динамика самочувствия</div>
-        <div class="tabs">
-          <button type="button" class="tab-btn active" id="tab7" onclick="switchChartRange(7)">7 дней</button>
-          <button type="button" class="tab-btn" id="tabAll" onclick="switchChartRange(30)">Весь период</button>
+      <div class="section-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;margin-bottom:12px;">
+        <div class="section-title" style="text-align:left;line-height:1.2;margin:0;">📈 Динамика<br>самочувствия</div>
+        <div class="period-switch" style="display:inline-flex;flex-shrink:0;background:rgba(15,61,46,0.08);padding:3px;border-radius:12px;gap:2px;">
+          <button type="button" class="period-btn active" id="btnPeriod7" onclick="setChartPeriod('7')" style="white-space:nowrap;padding:6px 10px;font-size:12px;border-radius:9px;">7 дней</button>
+          <button type="button" class="period-btn" id="btnPeriodAll" onclick="setChartPeriod('all')" style="white-space:nowrap;padding:6px 10px;font-size:12px;border-radius:9px;">Весь период</button>
         </div>
       </div>
       <div class="card">
