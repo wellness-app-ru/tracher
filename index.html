@@ -1093,7 +1093,7 @@
       await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
       await callApi('getState');
-      if (LAST_STATE && !LAST_STATE.hasConsent) {
+      if (!LAST_STATE || LAST_STATE.hasConsent !== true) {
         const overlay = document.getElementById('consentOverlay');
         if (overlay) overlay.style.setProperty('display', 'flex', 'important');
       }
