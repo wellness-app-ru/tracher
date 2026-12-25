@@ -62,6 +62,7 @@
       color: var(--muted);
       cursor: pointer;
       display: flex !important;
+      flex-direction: row !important;
       flex-direction: column !important;
       align-items: center !important;
       justify-content: flex-end !important;
@@ -927,7 +928,7 @@
       const adminBox = document.getElementById('adminView');
       adminBox.style.setProperty('display', ADMIN_MODE ? 'block' : 'none', 'important');
 
-      document.querySelector('.main-nav').style.setProperty('display', ADMIN_MODE ? 'none' : 'grid', 'important');
+      document.querySelector('.main-nav').style.setProperty('display', ADMIN_MODE ? 'none' : 'flex', 'important');
       document.getElementById('sectionCoursesTitle').parentElement.parentElement.style.setProperty('display', ADMIN_MODE ? 'none' : 'grid', 'important');
       document.getElementById('coursesList').style.display = ADMIN_MODE ? 'none' : 'block';
       document.getElementById('setupPanel').classList.remove('open');
