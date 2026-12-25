@@ -41,43 +41,60 @@
       margin: 0 auto;
       z-index: 900;
       display: flex;
-      align-items: stretch;
-      gap: 4px;
-      background: rgba(235, 232, 222, 0.94);
+      align-items: flex-end;
+      gap: 6px;
+      background: rgba(230, 237, 234, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      padding: 6px;
-      border-radius: 999px;
-      box-shadow: 0 10px 28px rgba(15, 61, 46, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      padding: 6px 8px 8px;
+      border-radius: 26px;
+      overflow: visible !important;
+      box-shadow: 0 10px 28px rgba(15, 61, 46, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .main-tab, .main-nav > button {
       flex: 1 1 0% !important;
       width: 33.33% !important;
       border: none;
-      background: transparent;
-      padding: 8px 4px !important;
-      border-radius: 999px !important;
-      font-size: 12px !important;
+      background: transparent !important;
+      padding: 2px 4px !important;
+      font-size: 11.5px !important;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
-      justify-content: center !important;
-      gap: 3px !important;
-      line-height: 1.15 !important;
-      transition: all 0.2s ease;
+      justify-content: flex-end !important;
+      gap: 4px !important;
+      line-height: 1.1 !important;
+      box-shadow: none !important;
+      transition: color 0.25s ease !important;
     }
     .main-tab .nav-ico {
-      font-size: 22px;
-      line-height: 1;
-      display: block;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 2px solid transparent;
+      transform: translateY(0) scale(1);
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .main-nav > button.active {
-      background: #ffffff !important;
+    .main-tab.active, .main-nav > button.active {
       color: var(--primary) !important;
-      box-shadow: 0 4px 12px rgba(15, 61, 46, 0.14) !important;
+      font-weight: 800 !important;
+    }
+    .main-tab.active .nav-ico, .main-nav > button.active .nav-ico {
+      width: 46px;
+      height: 46px;
+      font-size: 24px;
+      background: #ffffff;
+      border-color: #d4af37;
+      transform: translateY(-16px) scale(1.06);
+      box-shadow: 0 8px 18px rgba(15, 61, 46, 0.22), 0 0 0 4px rgba(230, 237, 234, 0.95);
     }
     .plate-item {
       display: flex; align-items: center; justify-content: space-between;
