@@ -451,7 +451,7 @@
         <input type="checkbox" id="consentCheckbox" onchange="document.getElementById('acceptConsentBtn').disabled = !this.checked">
         <span class="consent-label">
           Я даю согласие на обработку моих персональных данных и сведений о самочувствии в соответствии с 
-          <span class="policy-link" onclick="event.preventDefault(); document.getElementById('policyModal').classList.add('show')">Политикой конфиденциальности и Согласием (152-ФЗ)</span>.
+          <span class="policy-link" onclick="event.preventDefault(); document.getElementById('policyModal').style.setProperty('display', 'flex', 'important')">Политикой конфиденциальности и Согласием (152-ФЗ)</span>.
         </span>
       </label>
       <button type="button" class="btn btn-primary" id="acceptConsentBtn" disabled onclick="confirmConsent()">Продолжить</button>
@@ -474,7 +474,7 @@
         <h4>5. Срок действия и отзыв согласия</h4>
         Согласие действует до достижения целей обработки или до момента его отзыва пользователем. Для удаления всех записей и отзыва согласия достаточно написать консультанту через кнопку связи в приложении.
       </div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('policyModal').classList.remove('show')">Понятно, закрыть</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('policyModal').style.setProperty('display', 'none', 'important')">Понятно, закрыть</button>
     </div>
   </div>
   <script>
@@ -1092,13 +1092,10 @@
     window.onload = async function() {
       await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
-      const localAccepted = localStorage.getItem('consent_152fz_' + CURRENT_USER.userId) === '1';
       await callApi('getState');
-      if (!localAccepted && (!LAST_STATE || !LAST_STATE.hasConsent)) {
+      if (LAST_STATE && !LAST_STATE.hasConsent) {
         const overlay = document.getElementById('consentOverlay');
         if (overlay) overlay.style.setProperty('display', 'flex', 'important');
-      } else if (LAST_STATE && LAST_STATE.hasConsent) {
-        localStorage.setItem('consent_152fz_' + CURRENT_USER.userId, '1');
       }
     };
   </script>
