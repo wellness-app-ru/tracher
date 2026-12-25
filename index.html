@@ -133,6 +133,29 @@
     .b-low { background: #fee2e2; color: #991b1b; }
     .b-water { background: #e0f2fe; color: #075985; }
     .log-note { font-size: 12.5px; color: var(--text); background: #f8faf8; padding: 6px 10px; border-radius: 10px; }
+        /* Модальное окно 152-ФЗ */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(11, 46, 34, 0.72);
+      backdrop-filter: blur(4px); z-index: 999; padding: 16px;
+      align-items: center; justify-content: center;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25); max-height: 86vh; display: flex; flex-direction: column;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .modal-text { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 10px; background: #f8faf8;
+      padding: 12px; border-radius: 12px; margin-bottom: 14px; cursor: pointer;
+    }
+    .consent-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+    .consent-label { font-size: 12px; color: var(--text); line-height: 1.4; }
+    .policy-link { color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .policy-scroll { overflow-y: auto; font-size: 12px; color: var(--text); line-height: 1.5; padding-right: 4px; margin-bottom: 14px; }
+    .policy-scroll h4 { margin: 10px 0 4px; color: var(--primary); font-size: 13px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -263,6 +286,43 @@
     <div id="beautyDirectCatalog"></div>
   </div>
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
+    <!-- Окно первичного согласия 152-ФЗ (показывается 1 раз при первом входе) -->
+  <div class="modal-backdrop" id="consentOverlay">
+    <div class="modal-card">
+      <div class="modal-title">🌿 Добро пожаловать в трекер!</div>
+      <div class="modal-text">
+        Для ведения личного дневника самочувствия, сохранения прогресса программ и отправки напоминаний в MAX нам необходимо ваше согласие.
+      </div>
+      <label class="consent-row">
+        <input type="checkbox" id="consentCheckbox" onchange="document.getElementById('acceptConsentBtn').disabled = !this.checked">
+        <span class="consent-label">
+          Я даю согласие на обработку моих персональных данных и сведений о самочувствии в соответствии с 
+          <span class="policy-link" onclick="event.preventDefault(); document.getElementById('policyModal').classList.add('show')">Политикой конфиденциальности и Согласием (152-ФЗ)</span>.
+        </span>
+      </label>
+      <button type="button" class="btn btn-primary" id="acceptConsentBtn" disabled onclick="confirmConsent()">Продолжить</button>
+    </div>
+  </div>
+
+  <!-- Встроенный текст Политики и Согласия -->
+  <div class="modal-backdrop" id="policyModal" style="z-index:1000;">
+    <div class="modal-card">
+      <div class="modal-title">Политика и Согласие (152-ФЗ)</div>
+      <div class="policy-scroll">
+        <h4>1. Оператор персональных данных</h4>
+        Индивидуальный предприниматель Лоскутов Максим Владимирович (ИНН: [УКАЖИТЕ ИНН], ОГРНИП: [УКАЖИТЕ ОГРНИП], e-mail для обращений: [УКАЖИТЕ EMAIL]).
+        <h4>2. Какие данные обрабатываются</h4>
+        Технический идентификатор пользователя мессенджера MAX, а также добровольно вносимые пользователем сведения о режиме приёма пищевых добавок/уходовых средств, уровне энергии, сна, потреблении воды и текстовые заметки о самочувствии.
+        <h4>3. Цели обработки</h4>
+        Предоставление функционала персонального дневника самочувствия, визуализация динамики показателей, отправка напоминаний о приёме программ через чат-бота MAX и подбор рекомендаций по запросу пользователя.
+        <h4>4. Порядок хранения и трансграничная передача</h4>
+        Данные хранятся в обезличенном виде (по техническому идентификатору без привязки к ФИО и номеру телефона) с использованием облачной инфраструктуры Google. Пользователь даёт согласие на трансграничную передачу указанных обезличенных данных для обеспечения работы сервиса.
+        <h4>5. Срок действия и отзыв согласия</h4>
+        Согласие действует до достижения целей обработки или до момента его отзыва пользователем. Для удаления всех записей и отзыва согласия достаточно написать консультанту через кнопку связи в приложении.
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('policyModal').classList.remove('show')">Понятно, закрыть</button>
+    </div>
+  </div>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
     let CURRENT_USER = null;
@@ -629,10 +689,25 @@
       }));
     }
 
+       async function confirmConsent() {
+      const btn = document.getElementById('acceptConsentBtn');
+      btn.disabled = true;
+      btn.innerText = 'Сохраняем выбор...';
+      localStorage.setItem('consent_152fz_' + CURRENT_USER.userId, '1');
+      await callApi('saveConsent');
+      document.getElementById('consentOverlay').classList.remove('show');
+    }
+
     window.onload = async function() {
       await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
+      const localAccepted = localStorage.getItem('consent_152fz_' + CURRENT_USER.userId) === '1';
       await callApi('getState');
+      if (!localAccepted && (!LAST_STATE || !LAST_STATE.hasConsent)) {
+        document.getElementById('consentOverlay').classList.add('show');
+      } else if (LAST_STATE && LAST_STATE.hasConsent) {
+        localStorage.setItem('consent_152fz_' + CURRENT_USER.userId, '1');
+      }
     };
   </script>
 </body>
