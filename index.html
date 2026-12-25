@@ -189,13 +189,12 @@
     <button type="button" class="nav-pill" id="navBeauty" onclick="switchMainCategory('Красота')">✨ Красота</button>
     <button type="button" class="nav-pill" id="navNutrition" onclick="switchMainCategory('Питание')">🥗 Питание</button>
   </div>
-  <div class="section-head">
-    <div>
-      <div class="section-title" id="sectionCoursesTitle">💊 Мои программы здоровья</div>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Сегодня: <b id="todayLabel" style="color:var(--accent);">...</b></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 2px 10px;">
+    <div style="min-width:0;">
+      <div class="section-title" id="sectionCoursesTitle" style="margin:0;">💊 Мои программы здоровья</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">Сегодня: <b id="todayLabel" style="color:var(--accent);">...</b></div>
     </div>
-    <button type="button" class="manage-btn" onclick="toggleSetupPanel()">⚙️ Настроить</button>
-  </div>
+    <button type="button" class="manage-btn" onclick="toggleSetupPanel()" style="flex-shrink:0;padding:8px 14px;border-radius:12px;font-size:12.5px;">⚙️ Настроить</button>
   </div>
   <div class="card setup-panel" id="setupPanel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
