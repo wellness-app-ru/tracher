@@ -629,7 +629,7 @@
       document.getElementById('todayLabel').innerText = state.todayStr;
       document.getElementById('consultLink').href = state.consultantUrl;
       if (CURRENT_USER && CURRENT_USER.userName !== 'Гость') {
-        document.getElementById('userGreeting').innerText = 'Привет, ' + CURRENT_USER.userName + '! • ИП Лоскутов М. В.';
+        document.getElementById('userGreeting').innerHTML = 'Привет, ' + CURRENT_USER.userName + '!<br><span style="opacity:0.85;white-space:nowrap;">ИП Лоскутов М.\u00A0В.</span>';
       }
       const allPresets = state.presets || new Array();
       const filteredPresets = allPresets.filter(function(p) {
