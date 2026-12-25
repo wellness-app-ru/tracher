@@ -159,9 +159,14 @@
   </style>
 </head>
 <body>
-  <div class="hero">
-    <h1>🌿 Дневник энергии и красоты</h1>
-    <p id="userGreeting">Персональный трекер • ИП Лоскутов М. В.</p>
+   <div class="hero">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+      <div>
+        <h1>🌿 Дневник энергии и красоты</h1>
+        <p id="userGreeting">Персональный трекер • ИП Лоскутов М. В.</p>
+      </div>
+      <button type="button" id="adminToggleBtn" onclick="toggleAdminView()" style="display:none;background:rgba(212,163,56,0.25);border:1px solid #d4a338;color:#fff;padding:6px 11px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">👑 Админ</button>
+    </div>
   </div>
   <div class="main-nav">
     <button type="button" class="nav-pill active" id="navHealth" onclick="switchMainCategory('Здоровье')">🌿 Здоровье</button>
@@ -284,6 +289,78 @@
       <button type="button" class="g-btn" id="bgMen" onclick="setGenderFilter('Мужчинам')">👨 Мужчинам</button>
     </div>
     <div id="beautyDirectCatalog"></div>
+  </div>
+    <!-- Скрытая Админ-панель (видна только администратору) -->
+  <div id="adminView" style="display:none;">
+    <div class="section-head">
+      <div class="section-title">👑 Управление клиентами</div>
+      <button type="button" class="manage-btn" onclick="toggleAdminView()">← В трекер</button>
+    </div>
+
+    <div class="card">
+      <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+        <div class="stat-mini">
+          <div class="stat-mini-label">👥 Всего клиентов</div>
+          <div class="stat-mini-val" id="admTotalClients">0</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">💊 Активных курсов</div>
+          <div class="stat-mini-val" id="admActiveCourses">0</div>
+        </div>
+      </div>
+
+      <label class="form-label">Выберите клиента (по ID из MAX)</label>
+      <select class="input-field" id="admClientSelect" onchange="renderSelectedClientAdmin()" style="text-align:left;"></select>
+
+      <div id="admClientCoursesBox" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">🎯 Назначить программу клиенту</div>
+    </div>
+    <div class="card">
+      <div class="tabs" style="margin-bottom:12px;">
+        <button type="button" class="tab-btn active" id="admTabCat" onclick="switchAdmAssignTab('cat')">Из каталога</button>
+        <button type="button" class="tab-btn" id="admTabCust" onclick="switchAdmAssignTab('cust')">Свой курс</button>
+      </div>
+
+      <div id="admAssignCatBox">
+        <label class="form-label">Готовая программа из Каталога</label>
+        <select class="input-field" id="admPresetSelect" style="text-align:left;"></select>
+        <label class="consent-row" style="padding:8px 10px;margin-bottom:10px;">
+          <input type="checkbox" id="admNotifyCat" checked>
+          <span class="consent-label">Отправить клиенту уведомление в MAX</span>
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="admBtnAssignCat" onclick="submitAdminPreset()">Назначить программу клиенту</button>
+      </div>
+
+      <div id="admAssignCustBox" style="display:none;">
+        <label class="form-label">Название продукта / комплекса</label>
+        <input type="text" class="input-field" id="admCustName" placeholder="Например: Синхровитал IV">
+        <div class="form-row">
+          <div>
+            <label class="form-label">Раздел</label>
+            <select class="input-field" id="admCustCat" style="margin-bottom:0;text-align:left;">
+              <option value="Здоровье">🌿 Здоровье</option>
+              <option value="Красота">✨ Красота</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Время приёма</label>
+            <input type="time" class="input-field" id="admCustTime" value="09:00" style="margin-bottom:0;">
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="form-label">Длительность (дней)</label>
+          <input type="number" class="input-field" id="admCustDays" value="30" min="1" max="365" style="margin-bottom:0;">
+        </div>
+        <label class="consent-row" style="padding:8px 10px;margin-bottom:10px;">
+          <input type="checkbox" id="admNotifyCust" checked>
+          <span class="consent-label">Отправить клиенту уведомление в MAX</span>
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="admBtnAssignCust" onclick="submitAdminCustom()">Добавить курс клиенту</button>
+      </div>
+    </div>
   </div>
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
     <!-- Окно первичного согласия 152-ФЗ (показывается 1 раз при первом входе) -->
@@ -548,7 +625,7 @@
       '</div>';
     }
 
-    function renderAll(state) {
+    function renderAll(state) {initAdminState(state);
       document.getElementById('todayLabel').innerText = state.todayStr;
       document.getElementById('consultLink').href = state.consultantUrl;
       if (CURRENT_USER && CURRENT_USER.userName !== 'Гость') {
@@ -689,6 +766,109 @@
       }));
     }
 
+    let ADMIN_MODE = false;
+
+    function toggleAdminView() {
+      ADMIN_MODE = !ADMIN_MODE;
+      document.getElementById('adminView').style.display = ADMIN_MODE ? 'block' : 'none';
+      document.querySelector('.main-nav').style.display = ADMIN_MODE ? 'none' : 'grid';
+      document.getElementById('sectionCoursesTitle').parentElement.style.display = ADMIN_MODE ? 'none' : 'flex';
+      document.getElementById('coursesList').style.display = ADMIN_MODE ? 'none' : 'block';
+      document.getElementById('setupPanel').classList.remove('open');
+      document.getElementById('healthExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Здоровье') ? 'block' : 'none';
+      document.getElementById('beautyExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Красота') ? 'block' : 'none';
+      document.getElementById('adminToggleBtn').innerText = ADMIN_MODE ? '👤 Режим клиента' : '👑 Админ';
+    }
+
+    function switchAdmAssignTab(t) {
+      document.getElementById('admTabCat').className = t === 'cat' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('admTabCust').className = t === 'cust' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('admAssignCatBox').style.display = t === 'cat' ? 'block' : 'none';
+      document.getElementById('admAssignCustBox').style.display = t === 'cust' ? 'block' : 'none';
+    }
+
+    function initAdminState(state) {
+      if (!state.isAdmin || !state.adminData) return;
+      document.getElementById('adminToggleBtn').style.display = 'block';
+      document.getElementById('admTotalClients').innerText = state.adminData.totalClients;
+      document.getElementById('admActiveCourses').innerText = state.adminData.activeCoursesCount;
+
+      const prevSelected = document.getElementById('admClientSelect').value;
+      const sel = document.getElementById('admClientSelect');
+      sel.innerHTML = state.adminData.clients.map(function(cl) {
+        const label = cl.userId === CURRENT_USER.userId ? cl.userId + ' (Это вы)' : cl.userId + ' (с ' + cl.joinedAt + ')';
+        return '<option value="' + cl.userId + '">' + label + '</option>';
+      }).join('');
+      if (prevSelected) sel.value = prevSelected;
+
+      const pSel = document.getElementById('admPresetSelect');
+      pSel.innerHTML = (state.presets || new Array()).map(function(p) {
+        return '<option value="' + p.id + '">[' + p.category + '] ' + p.title + '</option>';
+      }).join('');
+
+      renderSelectedClientAdmin();
+    }
+
+    function renderSelectedClientAdmin() {
+      if (!LAST_STATE || !LAST_STATE.adminData) return;
+      const targetId = document.getElementById('admClientSelect').value;
+      const client = LAST_STATE.adminData.clients.find(function(c) { return c.userId === targetId; });
+      const box = document.getElementById('admClientCoursesBox');
+      if (!client || client.courses.length === 0) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">У этого клиента пока нет активных программ</div>';
+        return;
+      }
+      box.innerHTML = '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Активные курсы клиента:</div>' +
+        client.courses.map(function(c) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f8faf8;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;">' +
+            '<div><b>' + c.name + '</b><br><span style="color:var(--muted);">' + c.category + ' • ' + c.time + ' • ' + c.doneDays + '/' + c.totalDays + ' дн.</span></div>' +
+            '<button type="button" class="del-course-btn" onclick="adminRemoveCourse(' + c.rowIndex + ', this)">✕</button>' +
+          '</div>';
+        }).join('');
+    }
+
+    async function submitAdminPreset() {
+      const targetId = document.getElementById('admClientSelect').value;
+      const presetId = document.getElementById('admPresetSelect').value;
+      if (!targetId || !presetId) return;
+      const btn = document.getElementById('admBtnAssignCat');
+      btn.disabled = true;
+      btn.innerText = 'Назначаем...';
+      await callApi('adminAssignPreset', {
+        targetUserId: targetId,
+        presetId: presetId,
+        notifyClient: document.getElementById('admNotifyCat').checked
+      });
+      btn.disabled = false;
+      btn.innerText = '✅ Программа назначена!';
+      setTimeout(function() { btn.innerText = 'Назначить программу клиенту'; }, 2000);
+    }
+
+    async function submitAdminCustom() {
+      const targetId = document.getElementById('admClientSelect').value;
+      const name = document.getElementById('admCustName').value;
+      if (!targetId || !name.trim()) return;
+      const btn = document.getElementById('admBtnAssignCust');
+      btn.disabled = true;
+      btn.innerText = 'Добавляем...';
+      await callApi('adminAddCustom', {
+        targetUserId: targetId,
+        name: name,
+        category: document.getElementById('admCustCat').value,
+        time: document.getElementById('admCustTime').value,
+        days: document.getElementById('admCustDays').value,
+        notifyClient: document.getElementById('admNotifyCust').checked
+      });
+      document.getElementById('admCustName').value = '';
+      btn.disabled = false;
+      btn.innerText = '✅ Курс добавлен клиенту!';
+      setTimeout(function() { btn.innerText = 'Добавить курс клиенту'; }, 2000);
+    }
+
+    async function adminRemoveCourse(rowIndex, btn) {
+      btn.disabled = true;
+      await callApi('adminDeleteCourse', { rowIndex: rowIndex });
+    }
        async function confirmConsent() {
       const btn = document.getElementById('acceptConsentBtn');
       btn.disabled = true;
