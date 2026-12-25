@@ -645,6 +645,7 @@
       const labels = chronological.map(function(l) { return l.date.split(' ')[0]; });
       const energyData = chronological.map(function(l) { return Number(l.energy); });
       const sleepData = chronological.map(function(l) { return Number(l.sleep); });
+      const waterData = chronological.map(function(l) { return Number(l.water || 0); });
       const ctx = document.getElementById('wellnessChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
       const grad = ctx.createLinearGradient(0, 0, 0, 190);
