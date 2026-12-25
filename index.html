@@ -998,7 +998,7 @@
       localStorage.setItem('consent_152fz_' + CURRENT_USER.userId, '1');
       await callApi('saveConsent');
       document.getElementById('consentOverlay').classList.remove('show');
-      document.getElementById('').style.setProperty('display', 'none', 'important');
+      document.getElementById('consentOverlay').style.setProperty('display', 'none', 'important');
     }
 
     let WATER_NORM_GLASSES = 8;
