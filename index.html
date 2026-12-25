@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Трекер самочувствия и курсов</title>
+  <title>Трекер самочувствия и красоты</title>
   <style>
     :root {
       --primary: #0f3d2e;
@@ -18,10 +18,9 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); padding-bottom: 32px; }
-    
     .hero {
       background: linear-gradient(135deg, #0b2e22 0%, #165b44 100%);
-      color: #fff; padding: 20px; border-radius: 22px; margin-bottom: 18px;
+      color: #fff; padding: 20px; border-radius: 22px; margin-bottom: 14px;
       box-shadow: 0 10px 24px rgba(15, 61, 46, 0.22);
       border-bottom: 3px solid #d4a338;
       position: relative; overflow: hidden;
@@ -32,8 +31,18 @@
     }
     .hero h1 { margin: 0 0 6px 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
     .hero p { margin: 0; font-size: 12.5px; opacity: 0.9; }
-
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; }
+    .main-nav {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #e6e4dc; padding: 5px; border-radius: 16px; margin-bottom: 16px;
+    }
+    .nav-pill {
+      border: none; background: transparent; padding: 11px 10px; border-radius: 12px;
+      font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .nav-pill.active {
+      background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 10px; }
     .section-title { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
     .head-actions { display: flex; align-items: center; gap: 6px; }
     .date-badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 20px; }
@@ -41,7 +50,6 @@
       font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); border: none;
       padding: 5px 11px; border-radius: 20px; cursor: pointer;
     }
-
     .card {
       background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px;
       box-shadow: 0 4px 16px rgba(16, 36, 24, 0.04); border: 1px solid rgba(255,255,255,0.8);
@@ -55,17 +63,23 @@
     .course-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
     .progress-bg { width: 100%; height: 8px; background: #e8efe9; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #165b44, #258564); border-radius: 99px; transition: width 0.4s ease; }
-
+    .gender-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .g-btn {
+      flex: 1; padding: 8px 6px; border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .g-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .setup-panel { display: none; border: 1.5px solid #d4a338; background: #fcfbf7; }
     .setup-panel.open { display: block; }
     .preset-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
-    .preset-title { font-weight: 700; font-size: 14px; color: var(--primary); margin-bottom: 3px; }
+    .preset-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .preset-title { font-weight: 700; font-size: 14px; color: var(--primary); }
+    .gender-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #f3efe4; color: #8a6417; }
     .preset-desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
     .preset-items { font-size: 11.5px; color: var(--text); margin-bottom: 10px; padding-left: 12px; border-left: 2px solid #d4a338; }
     .form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
     .form-row > div { min-width: 0; }
     .form-label { font-size: 11.5px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
-
     .btn {
       width: 100%; padding: 13px; border: none; border-radius: 14px; font-size: 14px; font-weight: 600;
       cursor: pointer; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px;
@@ -76,12 +90,10 @@
     .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(22, 91, 68, 0.22); }
     .btn-done { background: var(--accent-soft); color: var(--accent); cursor: default; }
     .btn-consult { background: linear-gradient(135deg, #b88321, #d4a338); color: #fff; margin-top: 14px; box-shadow: 0 4px 12px rgba(184, 131, 33, 0.25); }
-
     .metric-box { background: #f8faf8; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
     .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
     .val-pill { background: #fff; padding: 3px 10px; border-radius: 10px; font-weight: 700; color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
     input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
-
     .water-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .water-btn {
       width: 38px; height: 38px; border-radius: 12px; border: none; background: #fff; color: #0284c7;
@@ -90,13 +102,6 @@
     .water-bar-wrap { flex: 1; }
     .water-bar-bg { height: 8px; background: #e0f2fe; border-radius: 99px; overflow: hidden; }
     .water-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #0284c7); border-radius: 99px; transition: width 0.25s; }
-
-    .input-field {
-      width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--border); border-radius: 12px;
-      font-size: 14px; margin-bottom: 10px; background: #fff; outline: none;
-      display: flex; align-items: center; justify-content: center; text-align: center;
-    }
-    input[type="text"].input-field { text-align: left; justify-content: flex-start; }
     .input-field {
       width: 100%; min-width: 0; max-width: 100%; height: 44px; line-height: 44px; padding: 0 10px;
       border: 1px solid var(--border); border-radius: 12px;
@@ -106,20 +111,17 @@
     }
     input[type="text"].input-field { text-align: left; font-weight: 400; line-height: normal; }
     .input-field:focus { border-color: var(--accent); }
-
     .tabs { display: flex; background: #e4ebe6; padding: 3px; border-radius: 10px; gap: 2px; }
     .tab-btn {
       border: none; background: transparent; padding: 5px 10px; border-radius: 8px; font-size: 11.5px;
       font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.2s;
     }
     .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .stat-mini { background: #f8faf8; border-radius: 14px; padding: 10px 8px; text-align: center; }
     .stat-mini-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .stat-mini-val { font-size: 16px; font-weight: 800; color: var(--text); }
     .chart-box { position: relative; height: 195px; width: 100%; }
-
     .log-item { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
     .log-item:last-child { border-bottom: none; padding-bottom: 0; }
     .log-top { display: flex; justify-content: space-between; align-items: center; }
@@ -135,18 +137,20 @@
 </head>
 <body>
   <div class="hero">
-    <h1>🌿 Дневник энергии и курсов</h1>
-    <p id="userGreeting">Персональный трекер самочувствия • ИП Лоскутов М. В.</p>
+    <h1>🌿 Дневник энергии и красоты</h1>
+    <p id="userGreeting">Персональный трекер • ИП Лоскутов М. В.</p>
   </div>
-
+  <div class="main-nav">
+    <button type="button" class="nav-pill active" id="navHealth" onclick="switchMainCategory('Здоровье')">🌿 Здоровье</button>
+    <button type="button" class="nav-pill" id="navBeauty" onclick="switchMainCategory('Красота')">✨ Красота</button>
+  </div>
   <div class="section-head">
-    <div class="section-title">💊 Мои программы</div>
+    <div class="section-title" id="sectionCoursesTitle">💊 Мои программы здоровья</div>
     <div class="head-actions">
       <span class="date-badge" id="todayLabel">Сегодня</span>
       <button type="button" class="manage-btn" onclick="toggleSetupPanel()">+ Настроить</button>
     </div>
   </div>
-
   <div class="card setup-panel" id="setupPanel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div class="tabs">
@@ -155,15 +159,17 @@
       </div>
       <button type="button" class="del-course-btn" onclick="toggleSetupPanel()">✕</button>
     </div>
-
     <div id="setupPresetsBox">
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Выберите готовую программу — она заменит текущий список:</div>
+      <div class="gender-bar" id="genderFilterBar" style="display:none;">
+        <button type="button" class="g-btn active" id="gAll" onclick="setGenderFilter('Все')">Все</button>
+        <button type="button" class="g-btn" id="gWomen" onclick="setGenderFilter('Женщинам')">👩 Женщинам</button>
+        <button type="button" class="g-btn" id="gMen" onclick="setGenderFilter('Мужчинам')">👨 Мужчинам</button>
+      </div>
       <div id="presetsList">Загрузка каталога...</div>
     </div>
-
     <div id="setupCustomBox" style="display:none;">
-      <label class="form-label">Название комплекса или продукта</label>
-      <input type="text" class="input-field" id="newCourseName" placeholder="Например: НовоМин или Омега-3">
+      <label class="form-label">Название комплекса или бьюти-средства</label>
+      <input type="text" class="input-field" id="newCourseName" placeholder="Например: Коллаген или Утренний уход">
       <div class="form-row">
         <div>
           <label class="form-label">Время напоминания</label>
@@ -174,91 +180,121 @@
           <input type="number" class="input-field" id="newCourseDays" value="30" min="1" max="365" style="margin-bottom:0;">
         </div>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" id="addCustomBtn" onclick="submitCustomCourse()">+ Добавить в мои программы</button>
+      <button type="button" class="btn btn-primary btn-sm" id="addCustomBtn" onclick="submitCustomCourse()">+ Добавить в список</button>
     </div>
   </div>
-
   <div id="coursesList"><div class="card" style="text-align:center;color:#61706a;">Загрузка программ...</div></div>
-
-  <div class="section-head">
-    <div class="section-title">📊 Чек-ин самочувствия</div>
-  </div>
-  <div class="card">
-    <div class="metric-box">
-      <div class="slider-head">
-        <span><span id="emojiEnergy">⚡</span> Уровень энергии</span>
-        <span class="val-pill" id="valEnergy">8 / 10</span>
-      </div>
-      <input type="range" id="inEnergy" min="1" max="10" value="8" oninput="updateSlider('Energy', this.value)">
-    </div>
-
-    <div class="metric-box">
-      <div class="slider-head">
-        <span><span id="emojiSleep">😴</span> Качество сна</span>
-        <span class="val-pill" id="valSleep">8 / 10</span>
-      </div>
-      <input type="range" id="inSleep" min="1" max="10" value="8" oninput="updateSlider('Sleep', this.value)">
-    </div>
-
-    <div class="metric-box" style="margin-bottom:12px;">
-      <div class="slider-head">
-        <span>💧 Водный баланс</span>
-        <span class="val-pill" style="color:#0284c7;" id="valWater">6 / 8 ст.</span>
-      </div>
-      <div class="water-controls">
-        <button type="button" class="water-btn" onclick="changeWater(-1)">−</button>
-        <div class="water-bar-wrap">
-          <div class="water-bar-bg"><div class="water-bar-fill" id="waterFill" style="width:75%;"></div></div>
-        </div>
-        <button type="button" class="water-btn" onclick="changeWater(1)">+</button>
-      </div>
-      <input type="hidden" id="inWater" value="6">
-    </div>
-
-    <input type="text" class="input-field" id="inNote" placeholder="Заметка о самочувствии или приёме...">
-    <button class="btn btn-primary" id="saveBtn" onclick="submitCheckIn()">Сохранить запись в дневник</button>
-  </div>
-
-  <div id="analyticsSection" style="display:none;">
+  <div id="healthExtras">
     <div class="section-head">
-      <div class="section-title">📈 Динамика самочувствия</div>
-      <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab7" onclick="switchChartRange(7)">7 дней</button>
-        <button type="button" class="tab-btn" id="tabAll" onclick="switchChartRange(30)">Весь период</button>
-      </div>
+      <div class="section-title">📊 Чек-ин самочувствия</div>
     </div>
     <div class="card">
-      <div class="stats-grid">
-        <div class="stat-mini">
-          <div class="stat-mini-label">⚡ Ср. энергия</div>
-          <div class="stat-mini-val" id="avgEnergy">—</div>
+      <div class="metric-box">
+        <div class="slider-head">
+          <span><span id="emojiEnergy">⚡</span> Уровень энергии</span>
+          <span class="val-pill" id="valEnergy">8 / 10</span>
         </div>
-        <div class="stat-mini">
-          <div class="stat-mini-label">😴 Ср. сон</div>
-          <div class="stat-mini-val" id="avgSleep">—</div>
+        <input type="range" id="inEnergy" min="1" max="10" value="8" oninput="updateSlider('Energy', this.value)">
+      </div>
+      <div class="metric-box">
+        <div class="slider-head">
+          <span><span id="emojiSleep">😴</span> Качество сна</span>
+          <span class="val-pill" id="valSleep">8 / 10</span>
         </div>
-        <div class="stat-mini">
-          <div class="stat-mini-label">💧 Ср. вода</div>
-          <div class="stat-mini-val" id="avgWater">—</div>
+        <input type="range" id="inSleep" min="1" max="10" value="8" oninput="updateSlider('Sleep', this.value)">
+      </div>
+      <div class="metric-box" style="margin-bottom:12px;">
+        <div class="slider-head">
+          <span>💧 Водный баланс</span>
+          <span class="val-pill" style="color:#0284c7;" id="valWater">6 / 8 ст.</span>
+        </div>
+        <div class="water-controls">
+          <button type="button" class="water-btn" onclick="changeWater(-1)">−</button>
+          <div class="water-bar-wrap">
+            <div class="water-bar-bg"><div class="water-bar-fill" id="waterFill" style="width:75%;"></div></div>
+          </div>
+          <button type="button" class="water-btn" onclick="changeWater(1)">+</button>
+        </div>
+        <input type="hidden" id="inWater" value="6">
+      </div>
+      <input type="text" class="input-field" id="inNote" placeholder="Заметка о самочувствии или приёме...">
+      <button class="btn btn-primary" id="saveBtn" onclick="submitCheckIn()">Сохранить запись в дневник</button>
+    </div>
+    <div id="analyticsSection" style="display:none;">
+      <div class="section-head">
+        <div class="section-title">📈 Динамика самочувствия</div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tab7" onclick="switchChartRange(7)">7 дней</button>
+          <button type="button" class="tab-btn" id="tabAll" onclick="switchChartRange(30)">Весь период</button>
         </div>
       </div>
-      <div class="chart-box"><canvas id="wellnessChart"></canvas></div>
+      <div class="card">
+        <div class="stats-grid">
+          <div class="stat-mini">
+            <div class="stat-mini-label">⚡ Ср. энергия</div>
+            <div class="stat-mini-val" id="avgEnergy">—</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-label">😴 Ср. сон</div>
+            <div class="stat-mini-val" id="avgSleep">—</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-label">💧 Ср. вода</div>
+            <div class="stat-mini-val" id="avgWater">—</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="wellnessChart"></canvas></div>
+      </div>
     </div>
+    <div class="section-head">
+      <div class="section-title">🕒 История дневника</div>
+    </div>
+    <div class="card" id="logsList" style="color:#61706a;font-size:13px;">Пока нет записей</div>
   </div>
-
-  <div class="section-head">
-    <div class="section-title">🕒 История дневника</div>
+  <div id="beautyExtras" style="display:none;">
+    <div class="section-head">
+      <div class="section-title">✨ Каталог бьюти-программ</div>
+    </div>
+    <div class="gender-bar">
+      <button type="button" class="g-btn active" id="bgAll" onclick="setGenderFilter('Все')">Все</button>
+      <button type="button" class="g-btn" id="bgWomen" onclick="setGenderFilter('Женщинам')">👩 Женщинам</button>
+      <button type="button" class="g-btn" id="bgMen" onclick="setGenderFilter('Мужчинам')">👨 Мужчинам</button>
+    </div>
+    <div id="beautyDirectCatalog"></div>
   </div>
-  <div class="card" id="logsList" style="color:#61706a;font-size:13px;">Пока нет записей</div>
-
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
-
     let CURRENT_USER = null;
+    let LAST_STATE = null;
+    let ACTIVE_CATEGORY = 'Здоровье';
+    let GENDER_FILTER = 'Все';
     let ALL_LOGS = new Array();
     let CHART_LIMIT = 7;
     let chartInstance = null;
+
+    function switchMainCategory(cat) {
+      ACTIVE_CATEGORY = cat;
+      document.getElementById('navHealth').className = cat === 'Здоровье' ? 'nav-pill active' : 'nav-pill';
+      document.getElementById('navBeauty').className = cat === 'Красота' ? 'nav-pill active' : 'nav-pill';
+      document.getElementById('sectionCoursesTitle').innerText = cat === 'Здоровье' ? '💊 Мои программы здоровья' : '✨ Мой бьюти-уход и комплексы';
+      document.getElementById('healthExtras').style.display = cat === 'Здоровье' ? 'block' : 'none';
+      document.getElementById('beautyExtras').style.display = cat === 'Красота' ? 'block' : 'none';
+      document.getElementById('genderFilterBar').style.display = cat === 'Красота' ? 'flex' : 'none';
+      document.getElementById('setupPanel').classList.remove('open');
+      if (LAST_STATE) renderAll(LAST_STATE);
+    }
+
+    function setGenderFilter(g) {
+      GENDER_FILTER = g;
+      document.getElementById('gAll').className = g === 'Все' ? 'g-btn active' : 'g-btn';
+      document.getElementById('bgAll').className = g === 'Все' ? 'g-btn active' : 'g-btn';
+      document.getElementById('gWomen').className = g === 'Женщинам' ? 'g-btn active' : 'g-btn';
+      document.getElementById('bgWomen').className = g === 'Женщинам' ? 'g-btn active' : 'g-btn';
+      document.getElementById('gMen').className = g === 'Мужчинам' ? 'g-btn active' : 'g-btn';
+      document.getElementById('bgMen').className = g === 'Мужчинам' ? 'g-btn active' : 'g-btn';
+      if (LAST_STATE) renderAll(LAST_STATE);
+    }
 
     function toggleSetupPanel() {
       const p = document.getElementById('setupPanel');
@@ -316,7 +352,6 @@
           attempts++;
           const wa = window.WebApp || (window.Telegram && window.Telegram.WebApp);
           const u = parseMaxUser(wa);
-
           if (u && u.id) {
             clearInterval(timer);
             if (wa && wa.ready) wa.ready();
@@ -346,13 +381,13 @@
           userId: CURRENT_USER.userId,
           userName: CURRENT_USER.userName
         }, extraData);
-
         const res = await fetch(API_URL, {
           method: 'POST',
           body: JSON.stringify(payload)
         });
         const json = await res.json();
         if (json.status === 'ok') {
+          LAST_STATE = json.data;
           renderAll(json.data);
         }
       } catch (e) {
@@ -374,10 +409,8 @@
         return;
       }
       section.style.display = 'block';
-
       const sliceLogs = ALL_LOGS.slice(0, CHART_LIMIT);
       const count = sliceLogs.length;
-
       let sumE = 0, sumS = 0, sumW = 0;
       sliceLogs.forEach(function(l) {
         sumE += Number(l.energy || 0);
@@ -387,19 +420,15 @@
       document.getElementById('avgEnergy').innerText = (sumE / count).toFixed(1);
       document.getElementById('avgSleep').innerText = (sumS / count).toFixed(1);
       document.getElementById('avgWater').innerText = (sumW / count).toFixed(1) + ' ст.';
-
       const chronological = sliceLogs.slice().reverse();
       const labels = chronological.map(function(l) { return l.date.split(' ')[0]; });
       const energyData = chronological.map(function(l) { return Number(l.energy); });
       const sleepData = chronological.map(function(l) { return Number(l.sleep); });
-
       const ctx = document.getElementById('wellnessChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
-
       const grad = ctx.createLinearGradient(0, 0, 0, 190);
       grad.addColorStop(0, 'rgba(22, 91, 68, 0.25)');
       grad.addColorStop(1, 'rgba(22, 91, 68, 0.0)');
-
       chartInstance = new Chart(ctx, {
         type: 'line',
         data: {
@@ -448,50 +477,68 @@
       return 'b-low';
     }
 
+    function buildPresetHtml(p) {
+      const itemsText = p.items.map(function(it) { return '• ' + it.name + ' (' + it.time + ')'; }).join('<br>');
+      const tagHtml = (p.gender && p.gender !== 'Все') ? '<span class="gender-tag">' + p.gender + '</span>' : '';
+      return '<div class="preset-card">' +
+        '<div class="preset-head"><div class="preset-title">' + p.title + '</div>' + tagHtml + '</div>' +
+        '<div class="preset-desc">' + p.desc + '</div>' +
+        '<div class="preset-items">' + itemsText + '</div>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="choosePreset(\'' + p.id + '\', this)">Выбрать эту программу</button>' +
+      '</div>';
+    }
+
     function renderAll(state) {
       document.getElementById('todayLabel').innerText = state.todayStr;
       document.getElementById('consultLink').href = state.consultantUrl;
       if (CURRENT_USER && CURRENT_USER.userName !== 'Гость') {
         document.getElementById('userGreeting').innerText = 'Привет, ' + CURRENT_USER.userName + '! • ИП Лоскутов М. В.';
       }
-
+      const allPresets = state.presets || new Array();
+      const filteredPresets = allPresets.filter(function(p) {
+        if (p.category !== ACTIVE_CATEGORY) return false;
+        if (ACTIVE_CATEGORY === 'Красота' && GENDER_FILTER !== 'Все') {
+          return p.gender === GENDER_FILTER || p.gender === 'Все';
+        }
+        return true;
+      });
       const pBox = document.getElementById('presetsList');
-      if (state.presets && state.presets.length > 0) {
-        pBox.innerHTML = state.presets.map(function(p) {
-          const itemsText = p.items.map(function(it) { return '• ' + it.name + ' (' + it.time + ')'; }).join('<br>');
-          return '<div class="preset-card">' +
-            '<div class="preset-title">' + p.title + '</div>' +
-            '<div class="preset-desc">' + p.desc + '</div>' +
-            '<div class="preset-items">' + itemsText + '</div>' +
-            '<button type="button" class="btn btn-primary btn-sm" onclick="choosePreset(\'' + p.id + '\', this)">Выбрать эту программу</button>' +
-          '</div>';
-        }).join('');
+      pBox.innerHTML = filteredPresets.length > 0
+        ? filteredPresets.map(buildPresetHtml).join('')
+        : '<div style="font-size:12.5px;color:#61706a;padding:8px 0;">В этой категории пока нет готовых программ</div>';
+      if (ACTIVE_CATEGORY === 'Красота') {
+        document.getElementById('beautyDirectCatalog').innerHTML = filteredPresets.map(buildPresetHtml).join('');
       }
-
+      const catCourses = (state.courses || new Array()).filter(function(c) {
+        return (c.category || 'Здоровье') === ACTIVE_CATEGORY;
+      });
       const cBox = document.getElementById('coursesList');
-      if (!state.courses || state.courses.length === 0) {
-        cBox.innerHTML = '<div class="card" style="text-align:center;color:#61706a;">Нажмите «+ Настроить» сверху, чтобы выбрать программу</div>';
+      if (catCourses.length === 0) {
+        const emptyText = ACTIVE_CATEGORY === 'Здоровье'
+          ? 'Нажмите «+ Настроить» сверху, чтобы выбрать программу здоровья'
+          : 'Выберите готовую программу красоты ниже или добавьте свой уход через «+ Настроить»';
+        cBox.innerHTML = '<div class="card" style="text-align:center;color:#61706a;font-size:13px;">' + emptyText + '</div>';
       } else {
-        cBox.innerHTML = state.courses.map(function(c) {
+        cBox.innerHTML = catCourses.map(function(c) {
           const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
           const btnClass = c.doneToday ? 'btn-done' : 'btn-primary';
           const btnDisabled = c.doneToday ? 'disabled' : '';
-          const btnText = c.doneToday ? '✅ Приём сегодня отмечен' : '✔ Отметить приём сегодня';
+          const btnText = c.doneToday ? '✅ Выполнено сегодня' : '✔ Отметить выполнение';
           return '<div class="card">' +
             '<div class="course-top">' +
               '<div class="course-name">' + c.name + '</div>' +
-              '<button type="button" class="del-course-btn" title="Убрать курс" onclick="removeCourse(' + c.rowIndex + ', this)">✕</button>' +
+              '<button type="button" class="del-course-btn" title="Убрать" onclick="removeCourse(' + c.rowIndex + ', this)">✕</button>' +
             '</div>' +
-            '<div class="course-meta"><span>🕒 Приём в ' + c.time + '</span><span><b>' + c.doneDays + ' / ' + c.totalDays + ' дн.</b> (' + pct + '%)</span></div>' +
+            '<div class="course-meta"><span>🕒 Время: ' + c.time + '</span><span><b>' + c.doneDays + ' / ' + c.totalDays + ' дн.</b> (' + pct + '%)</span></div>' +
             '<div class="progress-bg"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
             '<button class="btn ' + btnClass + '" ' + btnDisabled + ' onclick="checkCourse(' + c.rowIndex + ', this)">' + btnText + '</button>' +
           '</div>';
         }).join('');
       }
-
       ALL_LOGS = state.recentLogs || new Array();
-      renderAnalytics();
-
+      if (ACTIVE_CATEGORY === 'Здоровье') {
+        renderAnalytics();
+      }
       const lBox = document.getElementById('logsList');
       const displayLogs = ALL_LOGS.slice(0, 5);
       if (displayLogs.length === 0) {
@@ -530,11 +577,12 @@
       await callApi('addCustomCourse', {
         name: name,
         time: document.getElementById('newCourseTime').value,
-        days: document.getElementById('newCourseDays').value
+        days: document.getElementById('newCourseDays').value,
+        category: ACTIVE_CATEGORY
       });
       document.getElementById('newCourseName').value = '';
       btn.disabled = false;
-      btn.innerText = '+ Добавить в мои программы';
+      btn.innerText = '+ Добавить в список';
       document.getElementById('setupPanel').classList.remove('open');
     }
 
