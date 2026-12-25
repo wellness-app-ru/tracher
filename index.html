@@ -285,12 +285,13 @@
       <button class="btn btn-primary" id="saveBtn" onclick="submitCheckIn()">Сохранить запись в дневник</button>
     </div>
     <div id="analyticsSection" style="display:none;">
-      <div class="section-head">
-        <div class="section-title">📈 Динамика самочувствия</div>
-        <div class="tabs">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:26px 2px 14px;">
+        <div class="section-title" style="margin:0;white-space:nowrap;">📈 Динамика</div>
+        <div class="tabs" style="width:auto;flex-shrink:0;">
           <button type="button" class="tab-btn active" id="tab7" onclick="switchChartRange(7)">7 дней</button>
           <button type="button" class="tab-btn" id="tabAll" onclick="switchChartRange(30)">Весь период</button>
         </div>
+      </div>
       </div>
       <div class="card">
         <div class="stats-grid">
@@ -484,7 +485,16 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('policyModal').classList.remove('show')">Понятно, закрыть</button>
     </div>
   </div>
-  <div id="printReportArea"></div>
+  <div class="modal-backdrop" id="reportModal" style="z-index:1005;">
+    <div class="modal-card" style="max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="modal-title" style="margin:0;">📄 Ваш отчёт за период</div>
+        <button type="button" class="del-course-btn" onclick="document.getElementById('reportModal').classList.remove('show')">✕</button>
+      </div>
+      <div id="reportPreviewContent" style="overflow-y:auto;max-height:60vh;font-size:12.5px;line-height:1.45;margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="copyReportBtn" onclick="copyTextReport()">📋 Скопировать отчёт для консультанта</button>
+    </div>
+  </div>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
     let CURRENT_USER = null;
@@ -936,7 +946,7 @@
       }
       box.innerHTML = '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Активные курсы клиента:</div>' +
         client.courses.map(function(c) {
-          return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f8faf8;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;">' +
+          return 'justify-content:space-between;align-items:center;background:#f8faf8;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;">' +
             '<div><b>' + c.name + '</b><br><span style="color:var(--muted);">' + c.category + ' • ' + c.time + ' • ' + c.doneDays + '/' + c.totalDays + ' дн.</span></div>' +
             '<button type="button" class="del-course-btn" onclick="adminRemoveCourse(' + c.rowIndex + ', this)">✕</button>' +
           '</div>';
@@ -1096,29 +1106,61 @@
         btn.innerText = '+ Добавить поддержку в мои курсы';
       }, 2500);
     }
+    let PLAIN_REPORT_TEXT = '';
+
     function openPdfReport() {
       if (!LAST_STATE) return;
       const chartCanvas = document.getElementById('wellnessChart');
       const chartImg = chartCanvas ? chartCanvas.toDataURL('image/png', 1.0) : '';
       const clientName = (CURRENT_USER && CURRENT_USER.userName !== 'Гость') ? CURRENT_USER.userName : 'Клиент';
       const period = CHART_LIMIT === 7 ? 'Последние 7 записей' : 'Весь период';
+      const avgE = document.getElementById('avgEnergy').innerText;
+      const avgS = document.getElementById('avgSleep').innerText;
+      const avgW = document.getElementById('avgWater').innerText;
 
-      const rows = (LAST_STATE.courses || []).map(function(c) {
+      const coursesList = LAST_STATE.courses || [];
+      const rowsHtml = coursesList.map(function(c) {
         const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
-        return '<tr><td style="padding:6px;border-bottom:1px solid #ddd;">' + c.name + '</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right;"><b>' + c.doneDays + '/' + c.totalDays + ' дн. (' + pct + '%)</b></td></tr>';
+        return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;">' +
+          '<span>' + c.name + '</span><b>' + c.doneDays + '/' + c.totalDays + ' дн. (' + pct + '%)</b></div>';
       }).join('');
 
-      document.getElementById('printReportArea').innerHTML =
-        '<div style="background:#0f3d2e;color:#fff;padding:16px;border-radius:12px;border-bottom:3px solid #d4a338;margin-bottom:16px;">' +
-          '<h2 style="margin:0 0 4px;font-size:18px;">🌿 Отчёт о прохождении программы</h2>' +
-          '<div style="font-size:12px;">Клиент: ' + clientName + ' • Дата: ' + LAST_STATE.todayStr + ' • ИП Лоскутов М. В.</div>' +
-        '</div>' +
-        '<p style="font-size:13px;"><b>Средние показатели (' + period + '):</b> Энергия — ' + document.getElementById('avgEnergy').innerText + '/10, Сон — ' + document.getElementById('avgSleep').innerText + '/10, Вода — ' + document.getElementById('avgWater').innerText + '</p>' +
-        (chartImg ? '<img src="' + chartImg + '" style="width:100%;max-height:240px;object-fit:contain;border:1px solid #eee;border-radius:10px;margin:10px 0;">' : '') +
-        '<h3 style="font-size:14px;margin:14px 0 6px;">Активные программы:</h3>' +
-        '<table style="width:100%;border-collapse:collapse;font-size:12.5px;">' + (rows || '<tr><td>Нет активных программ</td></tr>') + '</table>';
+      const rowsText = coursesList.map(function(c) {
+        const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
+        return '• ' + c.name + ': ' + c.doneDays + '/' + c.totalDays + ' дн. (' + pct + '%)';
+      }).join('\n');
 
-      setTimeout(function() { window.print(); }, 200);
+      PLAIN_REPORT_TEXT = '🌿 Отчёт самочувствия (' + LAST_STATE.todayStr + ')\n' +
+        'Клиент: ' + clientName + '\n' +
+        'Период: ' + period + '\n\n' +
+        '📊 Средние показатели:\n' +
+        '⚡ Энергия: ' + avgE + ' / 10\n' +
+        '😴 Сон: ' + avgS + ' / 10\n' +
+        '💧 Вода: ' + avgW + '\n\n' +
+        '💊 Прогресс по программам:\n' + (rowsText || 'Нет активных программ');
+
+      document.getElementById('reportPreviewContent').innerHTML =
+        '<div style="background:#0f3d2e;color:#fff;padding:12px 14px;border-radius:12px;border-bottom:2px solid #d4a338;margin-bottom:10px;">' +
+          '<div style="font-weight:700;font-size:14px;">🌿 Отчёт: ' + clientName + '</div>' +
+          '<div style="font-size:11px;opacity:0.85;">Дата: ' + LAST_STATE.todayStr + ' • ИП Лоскутов М. В.</div>' +
+        '</div>' +
+        '<div style="background:#f6f5f0;padding:10px;border-radius:10px;margin-bottom:10px;">' +
+          '<b>Средние показатели (' + period + '):</b><br>⚡ Энергия: <b>' + avgE + '/10</b> • 😴 Сон: <b>' + avgS + '/10</b> • 💧 Вода: <b>' + avgW + '</b>' +
+        '</div>' +
+        (chartImg ? '<img src="' + chartImg + '" style="width:100%;border:1px solid #eee;border-radius:10px;margin-bottom:10px;">' : '') +
+        '<div><b>Активные программы:</b>' + (rowsHtml || '<div style="color:#61706a;">Нет активных программ</div>') + '</div>';
+
+      document.getElementById('reportModal').classList.add('show');
+    }
+
+    function copyTextReport() {
+      const btn = document.getElementById('copyReportBtn');
+      if (navigator.clipboard && PLAIN_REPORT_TEXT) {
+        navigator.clipboard.writeText(PLAIN_REPORT_TEXT).then(function() {
+          btn.innerText = '✅ Отчёт скопирован! Вставьте в чат';
+          setTimeout(function() { btn.innerText = '📋 Скопировать отчёт для консультанта'; }, 2500);
+        });
+      }
     }
     window.onload = async function() {
       await loadExternalScripts();
