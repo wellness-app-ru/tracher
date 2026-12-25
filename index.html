@@ -180,9 +180,11 @@
     .policy-scroll { overflow-y: auto; font-size: 12px; color: var(--text); line-height: 1.5; padding-right: 4px; margin-bottom: 14px; }
     .policy-scroll h4 { margin: 10px 0 4px; color: var(--primary); font-size: 13px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .section-head { display: flex !important; justify-content: space-between !important; align-items: center !important; margin-top: 26px !important; margin-bottom: 14px !important; }
+    .section-head { justify-content: space-between; align-items: center; margin-top: 26px !important; margin-bottom: 14px !important; }
     .nut-block { padding: 12px 14px !important; margin-bottom: 12px !important; }
     .nut-label { margin-bottom: 6px !important; }
+    #adminView { display: none; width: 100%; }
+    #adminView .card { width: 100%; display: block; }
   </style>
 </head>
 <body>
@@ -866,11 +868,14 @@
 
     function toggleAdminView() {
       ADMIN_MODE = !ADMIN_MODE;
-      document.getElementById('adminView').style.display = ADMIN_MODE ? 'block' : 'none';
-      document.querySelector('.main-nav').style.display = ADMIN_MODE ? 'none' : 'grid';
-      document.getElementById('sectionCoursesTitle').parentElement.style.display = ADMIN_MODE ? 'none' : 'flex';
+      const adminBox = document.getElementById('adminView');
+      adminBox.style.setProperty('display', ADMIN_MODE ? 'block' : 'none', 'important');
+
+      document.querySelector('.main-nav').style.setProperty('display', ADMIN_MODE ? 'none' : 'grid', 'important');
+      document.getElementById('sectionCoursesTitle').parentElement.parentElement.style.setProperty('display', ADMIN_MODE ? 'none' : 'grid', 'important');
       document.getElementById('coursesList').style.display = ADMIN_MODE ? 'none' : 'block';
       document.getElementById('setupPanel').classList.remove('open');
+
       document.getElementById('healthExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Здоровье') ? 'block' : 'none';
       document.getElementById('beautyExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Красота') ? 'block' : 'none';
       document.getElementById('nutritionExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Питание') ? 'block' : 'none';
