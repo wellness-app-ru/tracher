@@ -302,7 +302,6 @@
           </div>
         </div>
         <div class="chart-box"><canvas id="wellnessChart"></canvas></div>
-      <button type="button" class="btn btn-sm" id="pdfExportBtn" onclick="generateWellnessPdf()" style="margin-top:12px;background:#f3efe4;color:#7c5812;border:1px solid #e2d3ad;">📄 Сформировать PDF-отчёт за период</button>
       </div>
     </div>
     <div class="section-head">
@@ -479,17 +478,6 @@
     </div>
   </div>
   <script>
-  <!-- Окно предпросмотра и сохранения PDF-отчёта -->
-  <div class="modal-backdrop" id="pdfPreviewModal" style="z-index:1005;">
-    <div class="modal-card" style="max-width:460px;padding:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="modal-title" style="margin:0;">📄 Ваш PDF-отчёт готов</div>
-        <button type="button" class="del-course-btn" onclick="document.getElementById('pdfPreviewModal').classList.remove('show')">✕</button>
-      </div>
-      <div id="pdfRenderArea" style="overflow-y:auto;max-height:62vh;border:1px solid #e5e4dc;border-radius:12px;padding:16px;background:#fff;margin-bottom:12px;color:#13211c;"></div>
-      <button type="button" class="btn btn-primary btn-sm" id="downloadPdfActionBtn" onclick="downloadPdfFile()">⬇ Скачать файл PDF</button>
-    </div>
-  </div>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
     let CURRENT_USER = null;
     let LAST_STATE = null;
@@ -863,8 +851,7 @@
     function loadExternalScripts() {
       const urls = [
         'https://st.max.' + 'ru/js/max-web-app.js',
-        'https://cdn.jsdelivr.' + 'net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
-        'https://cdnjs.cloudflare.' + 'com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+        'https://cdn.jsdelivr.' + 'net/npm/chart.js@4.4.1/dist/chart.umd.min.js'
       ];
       return Promise.all(urls.map(function(src) {
         return new Promise(function(resolve) {
@@ -1100,92 +1087,6 @@
         btn.disabled = false;
         btn.innerText = '+ Добавить поддержку в мои курсы';
       }, 2500);
-    }
-    function generateWellnessPdf() {
-      if (!LAST_STATE) return;
-      const chartCanvas = document.getElementById('wellnessChart');
-      const chartImg = chartCanvas ? chartCanvas.toDataURL('image/png', 1.0) : '';
-      const clientTitle = (CURRENT_USER && CURRENT_USER.userName !== 'Гость') ? CURRENT_USER.userName : 'Клиент программы';
-      const periodLabel = CHART_LIMIT === 7 ? 'Последние 7 записей' : 'Весь период наблюдения';
-
-      const avgE = document.getElementById('avgEnergy').innerText;
-      const avgS = document.getElementById('avgSleep').innerText;
-      const avgW = document.getElementById('avgWater').innerText;
-
-      const coursesRows = (LAST_STATE.courses || new Array()).map(function(c) {
-        const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
-        return '<tr>' +
-          '<td style="padding:6px 8px;border-bottom:1px solid #eee;">' + c.name + '</td>' +
-          '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center;">' + c.doneDays + ' / ' + c.totalDays + ' дн.</td>' +
-          '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:700;color:#165b44;">' + pct + '%</td>' +
-        '</tr>';
-      }).join('');
-
-      const recentNotes = (ALL_LOGS || new Array()).slice(0, 5).map(function(l) {
-        return '<div style="font-size:11px;padding:4px 0;border-bottom:1px dashed #e5e4dc;">' +
-          '<b>' + l.date + '</b> — Энергия: ' + l.energy + '/10, Сон: ' + l.sleep + '/10, Вода: ' + l.water + ' ст.' +
-          (l.note ? ' <i>(«' + l.note + '»)</i>' : '') +
-        '</div>';
-      }).join('');
-
-      const htmlReport =
-        '<div id="pdfSheetContent" style="font-family:sans-serif;color:#13211c;background:#fff;">' +
-          '<div style="background:#0f3d2e;color:#fff;padding:14px 16px;border-radius:12px;border-bottom:3px solid #d4a338;margin-bottom:14px;">' +
-            '<div style="font-size:16px;font-weight:700;">🌿 Персональный отчёт самочувствия</div>' +
-            '<div style="font-size:11px;opacity:0.9;margin-top:3px;">Пользователь: ' + clientTitle + ' • Дата: ' + LAST_STATE.todayStr + '</div>' +
-            '<div style="font-size:10px;opacity:0.75;margin-top:2px;">Сопровождение: ИП Лоскутов М. В.</div>' +
-          '</div>' +
-
-          '<div style="font-size:12px;font-weight:700;color:#0f3d2e;margin-bottom:6px;">📊 Средние показатели (' + periodLabel + ')</div>' +
-          '<table style="width:100%;border-collapse:collapse;margin-bottom:14px;text-align:center;">' +
-            '<tr>' +
-              '<td style="background:#f6f5f0;padding:8px;border-radius:8px;width:33%;"><div style="font-size:10px;color:#61706a;">Энергия</div><div style="font-size:15px;font-weight:800;">' + avgE + ' / 10</div></td>' +
-              '<td style="width:2%;"></td>' +
-              '<td style="background:#f6f5f0;padding:8px;border-radius:8px;width:33%;"><div style="font-size:10px;color:#61706a;">Качество сна</div><div style="font-size:15px;font-weight:800;">' + avgS + ' / 10</div></td>' +
-              '<td style="width:2%;"></td>' +
-              '<td style="background:#f6f5f0;padding:8px;border-radius:8px;width:33%;"><div style="font-size:10px;color:#61706a;">Вода в день</div><div style="font-size:15px;font-weight:800;">' + avgW + '</div></td>' +
-            '</tr>' +
-          '</table>' +
-
-          (chartImg ? '<div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;color:#0f3d2e;margin-bottom:6px;">📈 График динамики</div><img src="' + chartImg + '" style="width:100%;border:1px solid #eee;border-radius:10px;"></div>' : '') +
-
-          '<div style="font-size:12px;font-weight:700;color:#0f3d2e;margin-bottom:6px;">💊 Активные программы</div>' +
-          '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">' +
-            (coursesRows || '<tr><td style="color:#61706a;">Нет активных программ</td></tr>') +
-          '</table>' +
-
-          '<div style="font-size:12px;font-weight:700;color:#0f3d2e;margin-bottom:4px;">🕒 Последние записи дневника</div>' +
-          '<div>' + (recentNotes || '<span style="font-size:11px;color:#61706a;">Записей пока нет</span>') + '</div>' +
-        '</div>';
-
-      document.getElementById('pdfRenderArea').innerHTML = htmlReport;
-      document.getElementById('pdfPreviewModal').classList.add('show');
-    }
-
-    function downloadPdfFile() {
-      const btn = document.getElementById('downloadPdfActionBtn');
-      const element = document.getElementById('pdfSheetContent');
-      if (!element || typeof html2pdf === 'undefined') {
-        window.print();
-        return;
-      }
-      btn.disabled = true;
-      btn.innerText = 'Формируем PDF...';
-      const opt = {
-        margin: 10,
-        filename: 'Otchet_Wellness_' + (LAST_STATE ? LAST_STATE.todayStr : 'report') + '.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      html2pdf().set(opt).from(element).save().then(function() {
-        btn.disabled = false;
-        btn.innerText = '✅ PDF сохранён!';
-        setTimeout(function() { btn.innerText = '⬇ Скачать файл PDF'; }, 2000);
-      }).catch(function() {
-        btn.disabled = false;
-        btn.innerText = '⬇ Скачать файл PDF';
-      });
     }
     window.onload = async function() {
       await loadExternalScripts();
