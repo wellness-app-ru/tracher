@@ -74,10 +74,10 @@
       line-height: 1;
       display: block;
     }
-    .main-tab.active {
+    .main-nav > button.active {
       background: #ffffff !important;
       color: var(--primary) !important;
-      box-shadow: 0 4px 12px rgba(15, 61, 46, 0.12) !important;
+      box-shadow: 0 4px 12px rgba(15, 61, 46, 0.14) !important;
     }
     .plate-item {
       display: flex; align-items: center; justify-content: space-between;
@@ -235,9 +235,9 @@
     </div>
   </div>
     <div class="main-nav">
-      <button type="button" class="main-tab active" id="navHealth" onclick="switchMainCategory('health')"><span class="nav-ico">🌿</span><span>Здоровье</span></button>
-      <button type="button" class="main-tab" id="navBeauty" onclick="switchMainCategory('beauty')"><span class="nav-ico">✨</span><span>Красота</span></button>
-      <button type="button" class="main-tab" id="navNutrition" onclick="switchMainCategory('nutrition')"><span class="nav-ico">🥗</span><span>Питание</span></button>
+      <button type="button" class="main-tab active" id="navHealth" onclick="switchMainCategory('Здоровье')"><span class="nav-ico">🌿</span><span>Здоровье</span></button>
+      <button type="button" class="main-tab" id="navBeauty" onclick="switchMainCategory('Красота')"><span class="nav-ico">✨</span><span>Красота</span></button>
+      <button type="button" class="main-tab" id="navNutrition" onclick="switchMainCategory('Питание')"><span class="nav-ico">🥗</span><span>Питание</span></button>
     </div>
   <div style="display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:18px 2px 14px;">
     <div style="display:block;min-width:0;">
@@ -525,10 +525,12 @@
     let chartInstance = null;
 
     function switchMainCategory(cat) {
+      const navBtns = document.querySelectorAll('.main-nav > button');
+      navBtns.forEach(function(b) { b.classList.remove('active'); });
+      if (cat === 'Здоровье' && navBtns[0]) navBtns[0].classList.add('active');
+      if (cat === 'Красота' && navBtns[1]) navBtns[1].classList.add('active');
+      if (cat === 'Питание' && navBtns[2]) navBtns[2].classList.add('active');
       ACTIVE_CATEGORY = cat;
-      document.getElementById('navHealth').className = cat === 'Здоровье' ? 'nav-pill active' : 'nav-pill';
-      document.getElementById('navBeauty').className = cat === 'Красота' ? 'nav-pill active' : 'nav-pill';
-      document.getElementById('navNutrition').className = cat === 'Питание' ? 'nav-pill active' : 'nav-pill';
 
       const isNut = (cat === 'Питание');
       document.getElementById('sectionCoursesTitle').parentElement.style.display = isNut ? 'none' : 'flex';
