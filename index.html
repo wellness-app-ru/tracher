@@ -31,16 +31,31 @@
     }
     .hero h1 { margin: 0 0 6px 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
     .hero p { margin: 0; font-size: 12.5px; opacity: 0.9; }
-    .main-nav {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+        .main-nav {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: #e6e4dc; padding: 5px; border-radius: 16px; margin-bottom: 16px;
     }
     .nav-pill {
-      border: none; background: transparent; padding: 11px 10px; border-radius: 12px;
-      font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s;
+      border: none; background: transparent; padding: 10px 6px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s;
     }
     .nav-pill.active {
       background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .plate-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; background: #f8faf8; border-radius: 13px; margin-bottom: 8px;
+      cursor: pointer; border: 1px solid transparent; transition: 0.2s;
+    }
+    .plate-item.checked { background: var(--accent-soft); border-color: #b7dccb; }
+    .plate-left { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; }
+    .plate-check {
+      width: 22px; height: 22px; border-radius: 7px; border: 2px solid #b8c4be;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; background: #fff;
+    }
+    .plate-item.checked .plate-check { background: var(--accent); border-color: var(--accent); }
+    .nut-block { font-size: 12px; color: var(--text); background: #f8faf8; padding: 9px 11px; border-radius: 10px; margin-bottom: 8px; line-height: 1.45; }
+    .nut-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 2px; }
     }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 10px; }
     .section-title { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
@@ -168,9 +183,10 @@
       <button type="button" id="adminToggleBtn" onclick="toggleAdminView()" style="display:none;background:rgba(212,163,56,0.25);border:1px solid #d4a338;color:#fff;padding:6px 11px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">👑 Админ</button>
     </div>
   </div>
-  <div class="main-nav">
+    <div class="main-nav">
     <button type="button" class="nav-pill active" id="navHealth" onclick="switchMainCategory('Здоровье')">🌿 Здоровье</button>
     <button type="button" class="nav-pill" id="navBeauty" onclick="switchMainCategory('Красота')">✨ Красота</button>
+    <button type="button" class="nav-pill" id="navNutrition" onclick="switchMainCategory('Питание')">🥗 Питание</button>
   </div>
   <div class="section-head">
     <div class="section-title" id="sectionCoursesTitle">💊 Мои программы здоровья</div>
@@ -289,6 +305,48 @@
       <button type="button" class="g-btn" id="bgMen" onclick="setGenderFilter('Мужчинам')">👨 Мужчинам</button>
     </div>
     <div id="beautyDirectCatalog"></div>
+  </div>
+    <!-- Раздел 3: Питание -->
+  <div id="nutritionExtras" style="display:none;">
+    <div class="section-head">
+      <div class="section-title">🧮 Моя норма воды и белка</div>
+    </div>
+    <div class="card">
+      <div class="form-row">
+        <div>
+          <label class="form-label">Ваш вес (кг)</label>
+          <input type="number" class="input-field" id="nutWeight" value="65" min="35" max="250" oninput="calcNutritionNorms()" style="margin-bottom:0;">
+        </div>
+        <div>
+          <label class="form-label">Ваша цель</label>
+          <select class="input-field" id="nutGoal" onchange="calcNutritionNorms()" style="margin-bottom:0;text-align:left;">
+            <option value="loss">Снижение веса</option>
+            <option value="keep">Поддержание</option>
+            <option value="gain">Набор формы</option>
+          </select>
+        </div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+        <div class="stat-mini">
+          <div class="stat-mini-label">🥩 Норма белка в день</div>
+          <div class="stat-mini-val" id="normProteinVal">98 г</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">💧 Норма воды в день</div>
+          <div class="stat-mini-val" id="normWaterVal">2.0 л (8 ст.)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">🍽 Тарелка дня (<span id="plateScore">0 / 4</span>)</div>
+    </div>
+    <div class="card" id="plateChecklistBox"></div>
+
+    <div class="section-head">
+      <div class="section-title">📖 Направления питания и рационы</div>
+    </div>
+    <div id="nutritionPlansList"></div>
   </div>
     <!-- Скрытая Админ-панель (видна только администратору) -->
   <div id="adminView" style="display:none;">
@@ -418,11 +476,20 @@
       ACTIVE_CATEGORY = cat;
       document.getElementById('navHealth').className = cat === 'Здоровье' ? 'nav-pill active' : 'nav-pill';
       document.getElementById('navBeauty').className = cat === 'Красота' ? 'nav-pill active' : 'nav-pill';
-      document.getElementById('sectionCoursesTitle').innerText = cat === 'Здоровье' ? '💊 Мои программы здоровья' : '✨ Мой бьюти-уход и комплексы';
+      document.getElementById('navNutrition').className = cat === 'Питание' ? 'nav-pill active' : 'nav-pill';
+
+      const isNut = (cat === 'Питание');
+      document.getElementById('sectionCoursesTitle').parentElement.style.display = isNut ? 'none' : 'flex';
+      document.getElementById('coursesList').style.display = isNut ? 'none' : 'block';
+      document.getElementById('setupPanel').classList.remove('open');
+
+      if (!isNut) {
+        document.getElementById('sectionCoursesTitle').innerText = cat === 'Здоровье' ? '💊 Мои программы здоровья' : '✨ Мой бьюти-уход и комплексы';
+      }
       document.getElementById('healthExtras').style.display = cat === 'Здоровье' ? 'block' : 'none';
       document.getElementById('beautyExtras').style.display = cat === 'Красота' ? 'block' : 'none';
+      document.getElementById('nutritionExtras').style.display = isNut ? 'block' : 'none';
       document.getElementById('genderFilterBar').style.display = cat === 'Красота' ? 'flex' : 'none';
-      document.getElementById('setupPanel').classList.remove('open');
       if (LAST_STATE) renderAll(LAST_STATE);
     }
 
@@ -679,6 +746,7 @@
       ALL_LOGS = state.recentLogs || new Array();
       if (ACTIVE_CATEGORY === 'Здоровье') {
         renderAnalytics();
+      renderNutritionSection(state);
       }
       const lBox = document.getElementById('logsList');
       const displayLogs = ALL_LOGS.slice(0, 5);
@@ -781,6 +849,7 @@
       document.getElementById('setupPanel').classList.remove('open');
       document.getElementById('healthExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Здоровье') ? 'block' : 'none';
       document.getElementById('beautyExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Красота') ? 'block' : 'none';
+      document.getElementById('nutritionExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Питание') ? 'block' : 'none';
       document.getElementById('adminToggleBtn').innerText = ADMIN_MODE ? '👤 Режим клиента' : '👑 Админ';
     }
 
@@ -902,6 +971,93 @@
       document.getElementById('consentOverlay').classList.remove('show');
     }
 
+    let WATER_NORM_GLASSES = 8;
+
+    function calcNutritionNorms() {
+      const w = Math.max(35, Math.min(250, Number(document.getElementById('nutWeight').value || 65)));
+      const goal = document.getElementById('nutGoal').value;
+      const pCoef = goal === 'loss' ? 1.5 : (goal === 'gain' ? 1.8 : 1.2);
+      const proteinGrams = Math.round(w * pCoef);
+      const waterLiters = (w * 0.03).toFixed(1);
+      WATER_NORM_GLASSES = Math.max(5, Math.round((w * 30) / 250));
+
+      document.getElementById('normProteinVal').innerText = proteinGrams + ' г';
+      document.getElementById('normWaterVal').innerText = waterLiters + ' л (' + WATER_NORM_GLASSES + ' ст.)';
+      
+      const curW = Number(document.getElementById('inWater').value || 6);
+      document.getElementById('valWater').innerText = curW + ' / ' + WATER_NORM_GLASSES + ' ст.';
+      document.getElementById('waterFill').style.width = Math.min(100, Math.round((curW / WATER_NORM_GLASSES) * 100)) + '%';
+    }
+
+    function togglePlateItem(idx) {
+      const key = 'plate_' + (LAST_STATE ? LAST_STATE.todayStr : 'today') + '_' + CURRENT_USER.userId;
+      let saved = JSON.parse(localStorage.getItem(key) || '[]');
+      if (saved.includes(idx)) {
+        saved = saved.filter(function(i) { return i !== idx; });
+      } else {
+        saved.push(idx);
+      }
+      localStorage.setItem(key, JSON.stringify(saved));
+      renderPlateChecklist();
+    }
+
+    function renderPlateChecklist() {
+      const items = [
+        '🍳 Полезный белковый завтрак',
+        '🥗 Обед по правилу тарелки (50% овощи)',
+        '🍏 День без сахара, выпечки и фастфуда',
+        '🌙 Лёгкий ужин за 3 часа до сна'
+      ];
+      const key = 'plate_' + (LAST_STATE ? LAST_STATE.todayStr : 'today') + '_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      document.getElementById('plateScore').innerText = saved.length + ' / ' + items.length;
+
+      document.getElementById('plateChecklistBox').innerHTML = items.map(function(label, idx) {
+        const isDone = saved.includes(idx);
+        return '<div class="plate-item ' + (isDone ? 'checked' : '') + '" onclick="togglePlateItem(' + idx + ')">' +
+          '<div class="plate-left">' +
+            '<div class="plate-check">' + (isDone ? '✓' : '') + '</div>' +
+            '<span>' + label + '</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderNutritionSection(state) {
+      calcNutritionNorms();
+      renderPlateChecklist();
+      const box = document.getElementById('nutritionPlansList');
+      const plans = state.nutritionPlans || new Array();
+      if (plans.length === 0) {
+        box.innerHTML = '<div class="card" style="color:var(--muted);font-size:13px;">Протоколы питания загружаются...</div>';
+        return;
+      }
+      box.innerHTML = plans.map(function(pl) {
+        return '<div class="card">' +
+          '<div class="preset-title" style="font-size:15px;margin-bottom:8px;">🥗 ' + pl.title + '</div>' +
+          '<div class="nut-block"><span class="nut-label">Ключевые особенности</span>' + pl.features + '</div>' +
+          '<div class="nut-block"><span class="nut-label">Пример меню на день</span>' + pl.menu + '</div>' +
+          '<div class="nut-block" style="background:#fcf9f0;border:1px solid #eadcb9;"><span class="nut-label" style="color:#9a6e17;">Рекомендуемая нутри-поддержка</span><b>' + pl.product + '</b> (приём в ' + pl.time + ')</div>' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="addNutritionSupport(\'' + pl.product.replace(/'/g, '') + '\', \'' + pl.time + '\', ' + pl.days + ', this)">+ Добавить поддержку в мои курсы</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function addNutritionSupport(prodName, time, days, btn) {
+      btn.disabled = true;
+      btn.innerText = 'Добавляем в расписание...';
+      await callApi('addCustomCourse', {
+        name: prodName,
+        time: time,
+        days: days,
+        category: 'Здоровье'
+      });
+      btn.innerText = '✅ Добавлено в «Здоровье»!';
+      setTimeout(function() {
+        btn.disabled = false;
+        btn.innerText = '+ Добавить поддержку в мои курсы';
+      }, 2500);
+    }
     window.onload = async function() {
       await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
