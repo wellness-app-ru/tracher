@@ -880,6 +880,7 @@
       document.getElementById('beautyExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Красота') ? 'block' : 'none';
       document.getElementById('nutritionExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Питание') ? 'block' : 'none';
       document.getElementById('adminToggleBtn').innerText = ADMIN_MODE ? '👤 Режим клиента' : '👑 Админ';
+      document.getElementById('consultLink').style.display = ADMIN_MODE ? 'none' : 'flex';
     }
 
     function switchAdmAssignTab(t) {
