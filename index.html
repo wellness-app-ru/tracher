@@ -57,13 +57,14 @@
     .nut-block { font-size: 12px; color: var(--text); background: #f8faf8; padding: 9px 11px; border-radius: 10px; margin-bottom: 8px; line-height: 1.45; }
     .nut-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 2px; }
     }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 10px; }
-    .section-title { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
-    .head-actions { display: flex; align-items: center; gap: 6px; }
-    .date-badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 20px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 16px 2px 10px; }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; line-height: 1.25; }
+    .head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .date-badge { font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 5px 9px; border-radius: 10px; white-space: nowrap; }
     .manage-btn {
       font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); border: none;
-      padding: 5px 11px; border-radius: 20px; cursor: pointer;
+      padding: 6px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(22, 91, 68, 0.2);
     }
     .card {
       background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px;
@@ -189,11 +190,12 @@
     <button type="button" class="nav-pill" id="navNutrition" onclick="switchMainCategory('Питание')">🥗 Питание</button>
   </div>
   <div class="section-head">
-    <div class="section-title" id="sectionCoursesTitle">💊 Мои программы здоровья</div>
-    <div class="head-actions">
-      <span class="date-badge" id="todayLabel">Сегодня</span>
-      <button type="button" class="manage-btn" onclick="toggleSetupPanel()">+ Настроить</button>
+    <div>
+      <div class="section-title" id="sectionCoursesTitle">💊 Мои программы здоровья</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Сегодня: <b id="todayLabel" style="color:var(--accent);">...</b></div>
     </div>
+    <button type="button" class="manage-btn" onclick="toggleSetupPanel()">⚙️ Настроить</button>
+  </div>
   </div>
   <div class="card setup-panel" id="setupPanel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
