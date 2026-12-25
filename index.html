@@ -441,7 +441,7 @@
   </div>
   <a class="btn btn-consult" id="consultLink" href="https://max.ru" target="_blank">💬 Подобрать программу / Написать консультанту</a>
     <!-- Окно первичного согласия 152-ФЗ (показывается 1 раз при первом входе) -->
-  <div id="consentOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,46,34,0.82);z-index:99999;padding:16px;align-items:center;justify-content:center;">
+  <div id="consentOverlay" style="display:flex;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,46,34,0.82);z-index:99999;padding:16px;align-items:center;justify-content:center;">
     <div class="modal-card">
       <div class="modal-title">🌿 Добро пожаловать в трекер!</div>
       <div class="modal-text">
@@ -1089,15 +1089,15 @@
         btn.innerText = '+ Добавить поддержку в мои курсы';
       }, 2500);
     }
-    window.onload = async function() {
-      await loadExternalScripts();
-      CURRENT_USER = await detectMaxUser();
-      await callApi('getState');
-      if (!LAST_STATE || LAST_STATE.hasConsent !== true) {
-        const overlay = document.getElementById('consentOverlay');
-        if (overlay) overlay.style.setProperty('display', 'flex', 'important');
-      }
-    };
+ window.onload = async function() {
+   await loadExternalScripts();
+   CURRENT_USER = await detectMaxUser();
+   await callApi('getState');
+   if (LAST_STATE && LAST_STATE.hasConsent === true) {
+     const overlay = document.getElementById('consentOverlay');
+     if (overlay) overlay.style.setProperty('display', 'none', 'important');
+   }
+ };
   </script>
 </body>
 </html>
