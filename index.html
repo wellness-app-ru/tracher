@@ -185,6 +185,12 @@
     .nut-label { margin-bottom: 6px !important; }
     #adminView { display: none; width: 100%; }
     #adminView .card { width: 100%; display: block; }
+    #printReportArea { display: none; }
+    @media print {
+      body > *:not(#printReportArea) { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; }
+      #printReportArea { display: block !important; color: #13211c; font-family: sans-serif; }
+    }
   </style>
 </head>
 <body>
@@ -302,6 +308,7 @@
           </div>
         </div>
         <div class="chart-box"><canvas id="wellnessChart"></canvas></div>
+      <button type="button" class="btn btn-sm" onclick="openPdfReport()" style="margin-top:12px;background:#f3efe4;color:#7c5812;border:1px solid #e2d3ad;">📄 Сохранить PDF-отчёт</button>
       </div>
     </div>
     <div class="section-head">
@@ -477,6 +484,7 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('policyModal').classList.remove('show')">Понятно, закрыть</button>
     </div>
   </div>
+  <div id="printReportArea"></div>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwNik6VjJ7U8ReIrMS46NLycR9IjPNqI0HjgaSuwz_cGRnlLu-tO7Sbc2MRQ7T6mRvr/exec';
     let CURRENT_USER = null;
@@ -1087,6 +1095,30 @@
         btn.disabled = false;
         btn.innerText = '+ Добавить поддержку в мои курсы';
       }, 2500);
+    }
+    function openPdfReport() {
+      if (!LAST_STATE) return;
+      const chartCanvas = document.getElementById('wellnessChart');
+      const chartImg = chartCanvas ? chartCanvas.toDataURL('image/png', 1.0) : '';
+      const clientName = (CURRENT_USER && CURRENT_USER.userName !== 'Гость') ? CURRENT_USER.userName : 'Клиент';
+      const period = CHART_LIMIT === 7 ? 'Последние 7 записей' : 'Весь период';
+
+      const rows = (LAST_STATE.courses || []).map(function(c) {
+        const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
+        return '<tr><td style="padding:6px;border-bottom:1px solid #ddd;">' + c.name + '</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right;"><b>' + c.doneDays + '/' + c.totalDays + ' дн. (' + pct + '%)</b></td></tr>';
+      }).join('');
+
+      document.getElementById('printReportArea').innerHTML =
+        '<div style="background:#0f3d2e;color:#fff;padding:16px;border-radius:12px;border-bottom:3px solid #d4a338;margin-bottom:16px;">' +
+          '<h2 style="margin:0 0 4px;font-size:18px;">🌿 Отчёт о прохождении программы</h2>' +
+          '<div style="font-size:12px;">Клиент: ' + clientName + ' • Дата: ' + LAST_STATE.todayStr + ' • ИП Лоскутов М. В.</div>' +
+        '</div>' +
+        '<p style="font-size:13px;"><b>Средние показатели (' + period + '):</b> Энергия — ' + document.getElementById('avgEnergy').innerText + '/10, Сон — ' + document.getElementById('avgSleep').innerText + '/10, Вода — ' + document.getElementById('avgWater').innerText + '</p>' +
+        (chartImg ? '<img src="' + chartImg + '" style="width:100%;max-height:240px;object-fit:contain;border:1px solid #eee;border-radius:10px;margin:10px 0;">' : '') +
+        '<h3 style="font-size:14px;margin:14px 0 6px;">Активные программы:</h3>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12.5px;">' + (rows || '<tr><td>Нет активных программ</td></tr>') + '</table>';
+
+      setTimeout(function() { window.print(); }, 200);
     }
     window.onload = async function() {
       await loadExternalScripts();
