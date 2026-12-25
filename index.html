@@ -525,6 +525,7 @@
     let chartInstance = null;
 
     function switchMainCategory(cat) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       const navBtns = document.querySelectorAll('.main-nav > button');
       navBtns.forEach(function(b) { b.classList.remove('active'); });
       if (cat === 'Здоровье' && navBtns[0]) navBtns[0].classList.add('active');
