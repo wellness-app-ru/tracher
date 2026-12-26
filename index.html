@@ -290,8 +290,8 @@
     <div id="setupPresetsBox">
       <div class="gender-bar" id="genderFilterBar" style="display:none;">
         <button type="button" class="g-btn active" id="gAll" onclick="setGenderFilter('Все')">Все</button>
-        <button type="button" class="g-btn" id="gWomen" onclick="setGenderFilter('Женщинам')">👩 Женщинам</button>
-        <button type="button" class="g-btn" id="gMen" onclick="setGenderFilter('Мужчинам')">👨 Мужчинам</button>
+        <button type="button" class="g-btn" id="gWomen" onclick="setGenderFilter('Женщинам')">Женщинам</button>
+        <button type="button" class="g-btn" id="gMen" onclick="setGenderFilter('Мужчинам')">Мужчинам</button>
       </div>
       <div id="presetsList">Загрузка каталога...</div>
     </div>
@@ -358,14 +358,14 @@
       </div>
       <div class="card">
         <div class="stats-grid">
-          <div class="stat-mini">
-            <<div class="stat-mini-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Ср. энергия</div>Ср. энергия</div>
-            <div class="stat-mini-val" id="avgEnergy">—</div>
-          </div>
-          <div class="stat-mini">
-            <<div class="stat-mini-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Ср. сон</div>Ср. сон</div>
-            <div class="stat-mini-val" id="avgSleep">—</div>
-          </div>
+         <div class="stat-mini">
+          <div class="stat-mini-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Ср. энергия</div>
+          <div class="stat-mini-val" id="avgEnergy">—</div>
+        </div>
+         <div class="stat-mini">
+          <div class="stat-mini-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Ср. сон</div>
+          <div class="stat-mini-val" id="avgSleep">—</div>
+        </div>
           <div class="stat-mini">
             <div class="stat-mini-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Ср. вода</div>
             <div class="stat-mini-val" id="avgWater">—</div>
@@ -385,8 +385,8 @@
     </div>
     <div class="gender-bar">
       <button type="button" class="g-btn active" id="bgAll" onclick="setGenderFilter('Все')">Все</button>
-      <button type="button" class="g-btn" id="bgWomen" onclick="setGenderFilter('Женщинам')">👩 Женщинам</button>
-      <button type="button" class="g-btn" id="bgMen" onclick="setGenderFilter('Мужчинам')">👨 Мужчинам</button>
+      <button type="button" class="g-btn" id="bgWomen" onclick="setGenderFilter('Женщинам')">Женщинам</button>
+      <button type="button" class="g-btn" id="bgMen" onclick="setGenderFilter('Мужчинам')">Мужчинам</button>
     </div>
     <div id="beautyDirectCatalog"></div>
   </div>
@@ -743,7 +743,7 @@
           labels: labels,
           datasets: [
             {
-              label: '⚡ Энергия',
+              label: 'Энергия',
               data: energyData,
               borderColor: '#165b44',
               backgroundColor: grad,
@@ -754,7 +754,7 @@
               pointRadius: 3.5
             },
             {
-              label: '😴 Сон',
+              label: 'Сон',
               data: sleepData,
               borderColor: '#c58f2a',
               backgroundColor: 'transparent',
@@ -764,7 +764,7 @@
               pointRadius: 3
             },
             {
-              label: '💧 Вода (ст.)',
+              label: 'Вода (ст.)',
               data: waterData,
               borderColor: '#0284c7',
               backgroundColor: 'transparent',
