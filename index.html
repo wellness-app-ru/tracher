@@ -1149,10 +1149,10 @@
 
     function renderPlateChecklist() {
       const items = [
-        '🍳 Полезный белковый завтрак',
-        '🥗 Обед по правилу тарелки (50% овощи)',
-        '🍏 День без сахара, выпечки и фастфуда',
-        '🌙 Лёгкий ужин за 3 часа до сна'
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>Полезный белковый завтрак',
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Обед по правилу тарелки (50% овощи)',
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/></svg>День без сахара, выпечки и фастфуда',
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Лёгкий ужин за 3 часа до сна'
       ];
       const key = 'plate_' + (LAST_STATE ? LAST_STATE.todayStr : 'today') + '_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
       const saved = JSON.parse(localStorage.getItem(key) || '[]');
@@ -1180,7 +1180,7 @@
       }
       box.innerHTML = plans.map(function(pl) {
         return '<div class="card">' +
-          '<div class="preset-title" style="font-size:15px;margin-bottom:8px;">🥗 ' + pl.title + '</div>' +
+          '<div class="preset-title" style="font-size:15px;margin-bottom:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9zm-9 11a9 9 0 0 0 18 0H3z"/></svg> + pl.title + '</div>' +
           '<div class="nut-block"><span class="nut-label">Ключевые особенности</span>' + pl.features + '</div>' +
           '<div class="nut-block"><span class="nut-label">Пример меню на день</span>' + pl.menu + '</div>' +
           '<div class="nut-block" style="background:#fcf9f0;border:1px solid #eadcb9;"><span class="nut-label" style="color:#9a6e17;">Рекомендуемая нутри-поддержка</span><b>' + pl.product + '</b> (приём в ' + pl.time + ')</div>' +
@@ -1198,7 +1198,7 @@
         days: days,
         category: 'Здоровье'
       });
-      btn.innerText = '✅ Добавлено в «Здоровье»!';
+      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2.5px;margin-right:5px;"><polyline points="20 6 9 17 4 12"/></svg>Добавлено в «Здоровье»!';
       setTimeout(function() {
         btn.disabled = false;
         btn.innerText = '+ Добавить поддержку в мои курсы';
