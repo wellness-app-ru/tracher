@@ -1208,7 +1208,10 @@
       await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
       await callApi('getState');
-      if (LAST_STATE && LAST_STATE.hasConsent === true) {
+      const savedLocally = CURRENT_USER && localStorage.getItem('consent_ok_' + CURRENT_USER.userId) === '1';
+      if (!savedLocally && (!LAST_STATE || LAST_STATE.hasConsent !== true)) {
+        document.getElementById('consentOverlay').style.setProperty('display', 'flex', 'important');
+      } else {
         document.getElementById('consentOverlay').style.setProperty('display', 'none', 'important');
       }
     };
