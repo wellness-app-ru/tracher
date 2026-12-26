@@ -864,14 +864,14 @@
         lBox.innerHTML = 'Пока нет записей в дневнике';
       } else {
         lBox.innerHTML = displayLogs.map(function(l) {
-          const noteHtml = l.note ? '<div class="log-note">📝 ' + l.note + '</div>' : '';
+          const noteHtml = l.note ? '<div class="log-note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' + l.note + '</div>' : '';
           return '<div class="log-item">' +
             '<div class="log-top">' +
               '<span class="log-date">' + l.date + '</span>' +
               '<div class="badges">' +
-                '<span class="badge ' + getBadgeClass(l.energy) + '">⚡ ' + l.energy + '/10</span>' +
-                '<span class="badge ' + getBadgeClass(l.sleep) + '">😴 ' + l.sleep + '/10</span>' +
-                '<span class="badge b-water">💧 ' + l.water + ' ст.</span>' +
+                '<span class="badge ' + getBadgeClass(l.energy) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1.5px;margin-right:3px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' + l.energy + '/10</span>' +
+                '<span class="badge ' + getBadgeClass(l.sleep) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1.5px;margin-right:3px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' + l.sleep + '/10</span>' +
+                '<span class="badge b-water"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1.5px;margin-right:3px;"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>' + l.water + ' ст.</span>' +
               '</div>' +
             '</div>' +
             noteHtml +
