@@ -657,14 +657,26 @@
           attempts++;
           const wa = window.WebApp || (window.Telegram && window.Telegram.WebApp);
           const u = parseMaxUser(wa);
-          if (u && u.id) {
-            clearInterval(timer);
-            if (wa && wa.ready) wa.ready();
-            resolve({
-              userId: 'max_' + u.id,
-              userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Клиент MAX'
-            });
-          } else if (attempts >= 12) {
+                 if (u && u.id) {
+          clearInterval(timer);
+          if (wa && wa.ready) wa.ready();
+          let fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || '';
+          if (!fullName) {
+            try {
+              const rawInit = (wa && wa.initData) || window.location.hash.replace(/^#/, '') || window.location.search.replace(/^\?/, '');
+              const p = new URLSearchParams(rawInit);
+              const uStr = p.get('user') || (p.get('WebAppData') ? new URLSearchParams(p.get('WebAppData')).get('user') : '');
+              if (uStr) {
+                const parsed = JSON.parse(decodeURIComponent(uStr));
+                fullName = [parsed.first_name, parsed.last_name].filter(Boolean).join(' ') || parsed.username || '';
+              }
+            } catch (e) {}
+          }
+          const uid = 'max_' + u.id;
+          if (fullName) localStorage.setItem('max_name_' + uid, fullName);
+          else fullName = localStorage.getItem('max_name_' + uid) || 'Клиент MAX';
+          resolve({ userId: uid, userName: fullName });
+        } else if (attempts >= 12) {
             clearInterval(timer);
             let localId = localStorage.getItem('tracker_guest_id');
             if (!localId) {
