@@ -427,10 +427,20 @@
     </div>
     <div class="card" id="plateChecklistBox"></div>
 
-    <div class="section-head">
-      <div class="section-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Направления питания и рационы</div>
-    </div>
-    <div id="nutritionPlansList"></div>
+      <div style="display:flex;gap:6px;background:rgba(15,61,46,0.08);padding:4px;border-radius:14px;margin:16px 0 14px;">
+        <button type="button" class="tab-btn active" id="nutTabQuiz" onclick="switchNutSubTab('quiz')" style="flex:1;padding:8px 6px;font-size:12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Подбор
+        </button>
+        <button type="button" class="tab-btn" id="nutTabCatalog" onclick="switchNutSubTab('catalog')" style="flex:1;padding:8px 6px;font-size:12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Рационы
+        </button>
+        <button type="button" class="tab-btn" id="nutTabBuilder" onclick="switchNutSubTab('builder')" style="flex:1;padding:8px 6px;font-size:12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Тарелка
+        </button>
+      </div>
+      <div id="nutViewQuiz"></div>
+      <div id="nutViewCatalog" style="display:none;"></div>
+      <div id="nutViewBuilder" style="display:none;"></div>
   </div>
     <!-- Скрытая Админ-панель (видна только администратору) -->
   <div id="adminView" style="display:none;">
@@ -1181,24 +1191,184 @@
       }).join('');
     }
 
+    let NUT_SUBTAB = 'quiz';
+    let NUT_CAT_FILTER = 'Все';
+    let QUIZ_STATE = { goal: 'weight', pref: 'all', mode: '3plus1', excl: [] };
+    let BUILDER_STATE = { goal: 'lose', protein: 'Куриная грудка / бедро', carb: 'Гречка', fat: 'Авокадо (1/2 шт.)', fiber: 'Огурцы, томаты, редис' };
+
+    const EXTENDED_PLANS = [
+      { id: 'bal', cat: 'Снижение веса', title: 'Сбалансированное снижение веса', features: 'Мягкий дефицит калорий без голода (15–20%). Упор на белок (1.5–1.8 г/кг), клетчатку и контроль тяги к сладкому.', menu: 'Завтрак: омлет + овощи; Обед: индейка/рыба + гречка + салат; Перекус: протеиновый коктейль; Ужин: творог или запечённая рыба.', product: 'Протеиновый коктейль / Хромлипаза (контроль аппетита)', time: '16:00', days: 30 },
+      { id: 'iifym', cat: 'Снижение веса', title: 'Гибкая диета (IIFYM 80/20)', features: 'Комфортный подсчет калорий без запретов: 80% рациона — цельные полезные блюда, 20% остается на любимые перекусы в рамках нормы.', menu: 'Завтрак: сырники из творога с ягодами; Обед: паста из твердых сортов с курицей и томатами; Перекус: протеиновый батончик; Ужин: салат с тунцом.', product: 'Сывороточный протеин / Клетчатка', time: '16:00', days: 30 },
+      { id: 'ketolite', cat: 'Низкоуглеводные', title: 'Низкоуглеводное / Кето-лайт (LCHF)', features: 'Минимум быстрых углеводов и сахара (50–100 г углеводов/день), акцент на полезные жиры, рыбу, авокадо и зелень. Ровная энергия без сонливости.', menu: 'Завтрак: яйца с авокадо и зеленью; Обед: лосось/курица с брокколи на оливковом масле; Ужин: салат с морепродуктами.', product: 'Омега-3 Ультра / L-карнитин (жировой обмен)', time: '09:00', days: 30 },
+      { id: 'keto', cat: 'Низкоуглеводные', title: 'Классическое Кето', features: 'Строгое ограничение углеводов (до 25–30 г/сутки), умеренный белок и акцент на жиры (70–75%) для запуска кетоза и стабильной сытости.', menu: 'Завтрак: яичница на сливочном масле с беконом и огурцом; Обед: скумбрия или свинина с салатом; Ужин: куриное бедро с цветной капустой в сливках.', product: 'Омега-3 Ультра / Электролиты (магний, калий)', time: '09:00', days: 21 },
+      { id: 'carnivore', cat: 'Низкоуглеводные', title: 'Карнивор (плотоядный рацион)', features: 'Питание исключительно продуктами животного происхождения без сахара, круп и овощей. Максимальная плотность нутриентов и минимум вздутий.', menu: 'Завтрак: омлет из 3–4 яиц на топленом масле; Обед: говяжий стейк или котлеты с печенью; Ужин: запеченный лосось или бульон с мясом.', product: 'Пищеварительные ферменты / Магний + Омега-3', time: '13:00', days: 14 },
+      { id: 'medit', cat: 'Энергия и сахар', title: 'Средиземноморский рацион', features: 'Баланс оливкового масла, жирной рыбы, клетчатки и легкого белка для энергии, здоровья сосудов и молодости кожи без жестких ограничений.', menu: 'Завтрак: цельнозерновой тост с творожным сыром и яйцом пашот; Обед: дорадо с киноа и греческим салатом; Ужин: тушеные овощи с креветками.', product: 'Омега-3 Ультра / Коллаген + Витамин С', time: '09:30', days: 30 },
+      { id: 'lowgi', cat: 'Энергия и сахар', title: 'Контроль сахара (Low-GI / Без сахара)', features: 'Полный отказ от рафинированного сахара и белой муки. Стабильный уровень глюкозы без резких приступов голода и сонливости после еды.', menu: 'Завтрак: шакшука с зеленью и хлебцем; Обед: куриная грудка на гриле с бурым рисом и брокколи; Перекус: орехи и яблоко; Ужин: индейка на пару.', product: 'Хромлипаза / Природный инулиновый концентрат', time: '08:30', days: 30 },
+      { id: 'detox', cat: 'Разгрузка ЖКТ', title: 'Детокс и разгрузка ЖКТ', features: 'Исключение сахара, выпечки, фастфуда и тяжелой жареной пищи на 14–30 дней. Тёплая вода и максимум растительной клетчатки.', menu: 'Завтрак: каша на воде с ягодами; Обед: овощной суп-пюре + паровая котлета; Ужин: тушёные овощи с белой рыбой.', product: 'Природный инулиновый концентрат / Лимфосан (очищение)', time: '08:30', days: 21 },
+      { id: 'plant', cat: 'Растительные', title: 'Растительный рацион (Вегетарианский / Постный)', features: 'Отказ от мяса и рыбы с фокусом на растительный и молочно-яичный белок, крупы, семена и здоровые жиры для легкости и работоспособности.', menu: 'Завтрак: овсянка на растительном молоке с семенами чиа; Обед: чечевичный суп-пюре и салат с авокадо и тофу; Ужин: гречка с грибами и овощами.', product: 'Растительный протеин / Витамин D3 + Железо + B12', time: '09:00', days: 30 },
+      { id: 'sport', cat: 'Спорт и форма', title: 'Спорт и набор качественной формы', features: 'Повышенное потребление белка (1.8–2.2 г/кг) и сложных углеводов вокруг тренировок для восстановления мышц и рельефа.', menu: 'Завтрак: овсянка + 3 яйца; Обед: говядина/курица + рис/булгур + овощи; После тренировки: сывороточный протеин; Ужин: рыба + салат.', product: 'Сывороточный протеин / BCAA + Магний', time: '18:00', days: 30 },
+      { id: 'if168', cat: 'Спорт и форма', title: 'Интервальное голодание (16/8)', features: 'Пищевое окно 8 часов (например, с 12:00 до 20:00) и 16 часов отдыха для ЖКТ (вода, травяной чай, черный кофе без сахара). Контроль аппетита.', menu: '12:00: скрэмбл из 3 яиц, авокадо, слабосоленая рыба и салат; 16:00: греческий йогурт с орехами; 19:30: запеченная индейка с гречкой.', product: 'Электролиты / L-карнитин + Магний', time: '11:30', days: 21 },
+      { id: 'express', cat: 'Разгрузка ЖКТ', title: 'Экспресс-разгрузка (1–3 дня: Гречка / Яблоки / Кефир)', features: 'Краткосрочный режим на 1–3 дня для снятия отечности и тяжести. Не подходит для постоянного питания из-за дефицита нутриентов.', menu: 'Утро: теплая вода и порция запаренной гречки без соли; День: гречка с зеленью и огурцом; Вечер: стакан кефира (или 1,5 кг яблок за 5 приемов).', product: 'Лимфосан / Природный инулиновый концентрат', time: '08:30', days: 3 }
+    ];
+
+    const PLATE_DB = {
+      proteins: ['Куриная грудка / бедро', 'Индейка', 'Говядина / телятина', 'Белая рыба (треска, минтай)', 'Красная рыба (лосось, форель)', 'Яйца куриные / перепелиные', 'Творог 2–5% / Греческий йогурт', 'Морепродукты (креветки, кальмар)'],
+      carbs: ['Гречка', 'Бурый или дикий рис', 'Киноа / булгур', 'Овсянка долгой варки', 'Цельнозерновой хлеб / хлебцы', 'Чечевица / нут / фасоль', 'Запеченный картофель / батат', 'Макароны из твердых сортов'],
+      fats: ['Авокадо (1/2 шт.)', 'Оливковое / льняное масло (1 ст. л.)', 'Орехи (грецкий, миндаль, кешью — 20 г)', 'Семена (чиа, лен, тыквенные)', 'Сливочное или топленое масло гхи', 'Твердый сыр (30 г)', 'Жирная рыба (скумбрия, сельдь)', 'Темный шоколад 75%+ (15 г)'],
+      fibers: ['Огурцы, томаты, редис', 'Брокколи, цветная капуста', 'Листовая зелень, шпинат, руккола', 'Кабачки, баклажаны, стручковая фасоль', 'Перец болгарский, морковь', 'Квашеная капуста (без сахара)', 'Ягоды (черника, малина, смородина)', 'Зеленые яблоки, грейпфрут']
+    };
+
+    function switchNutSubTab(tab) {
+      NUT_SUBTAB = tab;
+      document.getElementById('nutTabQuiz').className = tab === 'quiz' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('nutTabCatalog').className = tab === 'catalog' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('nutTabBuilder').className = tab === 'builder' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('nutViewQuiz').style.display = tab === 'quiz' ? 'block' : 'none';
+      document.getElementById('nutViewCatalog').style.display = tab === 'catalog' ? 'block' : 'none';
+      document.getElementById('nutViewBuilder').style.display = tab === 'builder' ? 'block' : 'none';
+    }
+
+    function renderPlanCardHtml(pl, badgeText) {
+      const ico = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9zm-9 11a9 9 0 0 0 18 0H3z"/></svg>';
+      const badge = badgeText ? '<div style="display:inline-block;background:rgba(15,61,46,0.1);color:var(--primary);font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:8px;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.4px;">' + badgeText + '</div>' : '';
+      return '<div class="card">' + badge +
+        '<div class="preset-title" style="font-size:15px;margin-bottom:8px;">' + ico + pl.title + '</div>' +
+        '<div class="nut-block"><span class="nut-label">Ключевые особенности</span>' + pl.features + '</div>' +
+        '<div class="nut-block"><span class="nut-label">Пример меню на день</span>' + pl.menu + '</div>' +
+        '<div class="nut-block" style="background:#fcf8f0;border:1px solid #eadcb9;"><span class="nut-label" style="color:#9a6e17;">Рекомендуемая нутри-поддержка</span><b>' + pl.product + '</b> (приём в ' + pl.time + ')</div>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="addNutritionSupport(\'' + pl.product.replace(/'/g, '') + '\', \'' + pl.time + '\', ' + pl.days + ', this)">+ Добавить поддержку в мои курсы</button>' +
+      '</div>';
+    }
+    function setQuizOpt(key, val) {
+      if (key === 'excl') {
+        const idx = QUIZ_STATE.excl.indexOf(val);
+        if (val === 'none') QUIZ_STATE.excl = [];
+        else if (idx === -1) QUIZ_STATE.excl.push(val);
+        else QUIZ_STATE.excl.splice(idx, 1);
+      } else {
+        QUIZ_STATE[key] = val;
+      }
+      renderNutQuiz();
+    }
+
+    function renderNutQuiz() {
+      const box = document.getElementById('nutViewQuiz');
+      if (!box) return;
+      const btnStyle = (active) => 'padding:8px 11px;border-radius:11px;font-size:12px;font-weight:700;text-align:left;cursor:pointer;border:1px solid ' + (active ? 'var(--primary)' : 'rgba(15,61,46,0.14)') + ';background:' + (active ? 'var(--primary)' : '#fff') + ';color:' + (active ? '#fff' : 'var(--text)') + ';';
+      let mainId = 'bal', altId = 'iifym';
+      if (QUIZ_STATE.goal === 'detox') { mainId = 'detox'; altId = 'express'; }
+      if (QUIZ_STATE.goal === 'energy') { mainId = 'lowgi'; altId = 'ketolite'; }
+      if (QUIZ_STATE.goal === 'sport') { mainId = 'sport'; altId = 'if168'; }
+      if (QUIZ_STATE.pref === 'keto') { mainId = 'ketolite'; altId = 'keto'; }
+      if (QUIZ_STATE.pref === 'plant') { mainId = 'plant'; altId = 'detox'; }
+      if (QUIZ_STATE.mode === 'if' && altId !== 'if168') { altId = 'if168'; }
+
+      const mainPlan = EXTENDED_PLANS.find(p => p.id === mainId) || EXTENDED_PLANS[0];
+      const altPlan = EXTENDED_PLANS.find(p => p.id === altId) || EXTENDED_PLANS[1];
+
+      box.innerHTML =
+        '<div class="card">' +
+          '<div class="section-title" style="margin-bottom:10px;">Персональный подбор рациона (4 шага)</div>' +
+          '<div class="form-label">1. Главная цель</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.goal === 'weight') + '" onclick="setQuizOpt(\'goal\',\'weight\')">Снизить вес без срывов</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.goal === 'detox') + '" onclick="setQuizOpt(\'goal\',\'detox\')">Убрать отеки и почистить ЖКТ</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.goal === 'energy') + '" onclick="setQuizOpt(\'goal\',\'energy\')">Энергия и отказ от сладкого</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.goal === 'sport') + '" onclick="setQuizOpt(\'goal\',\'sport\')">Мышечная масса и рельеф</button>' +
+          '</div>' +
+          '<div class="form-label">2. Предпочтения в еде</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.pref === 'all') + '" onclick="setQuizOpt(\'pref\',\'all\')">Ем всё, люблю разнообразие</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.pref === 'keto') + '" onclick="setQuizOpt(\'pref\',\'keto\')">Мясо, рыба и жиры (без сладкого и круп)</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.pref === 'plant') + '" onclick="setQuizOpt(\'pref\',\'plant\')">Не ем мясо / легкая растительная пища</button>' +
+          '</div>' +
+          '<div class="form-label">3. Комфортный режим дня</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.mode === '3plus1') + '" onclick="setQuizOpt(\'mode\',\'3plus1\')">3 приёма + 1 перекус</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.mode === 'if') + '" onclick="setQuizOpt(\'mode\',\'if\')">2–3 плотных приёма (16/8)</button>' +
+          '</div>' +
+          '<div class="form-label">4. Исключения (можно выбрать несколько)</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.excl.length === 0) + '" onclick="setQuizOpt(\'excl\',\'none\')">Нет ограничений</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.excl.indexOf('nosugar') !== -1) + '" onclick="setQuizOpt(\'excl\',\'nosugar\')">Без сахара</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.excl.indexOf('nodairy') !== -1) + '" onclick="setQuizOpt(\'excl\',\'nodairy\')">Без молочного</button>' +
+            '<button type="button" style="' + btnStyle(QUIZ_STATE.excl.indexOf('nogluten') !== -1) + '" onclick="setQuizOpt(\'excl\',\'nogluten\')">Без глютена</button>' +
+          '</div>' +
+        '</div>' +
+        renderPlanCardHtml(mainPlan, 'Основная рекомендация для вас') +
+        renderPlanCardHtml(altPlan, 'Альтернативный вариант');
+    }
+
+    function setNutCatFilter(cat) {
+      NUT_CAT_FILTER = cat;
+      renderNutCatalog();
+    }
+
+    function renderNutCatalog() {
+      const box = document.getElementById('nutViewCatalog');
+      if (!box) return;
+      const cats = ['Все', 'Снижение веса', 'Низкоуглеводные', 'Энергия и сахар', 'Разгрузка ЖКТ', 'Растительные', 'Спорт и форма'];
+      const pills = cats.map(c => {
+        const act = NUT_CAT_FILTER === c;
+        return '<button type="button" onclick="setNutCatFilter(\'' + c + '\')" style="white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (act ? 'var(--primary)' : 'rgba(15,61,46,0.15)') + ';background:' + (act ? 'var(--primary)' : '#fff') + ';color:' + (act ? '#fff' : 'var(--text)') + ';">' + c + '</button>';
+      }).join('');
+      const filtered = NUT_CAT_FILTER === 'Все' ? EXTENDED_PLANS : EXTENDED_PLANS.filter(p => p.cat === NUT_CAT_FILTER);
+      box.innerHTML =
+        '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;">' + pills + '</div>' +
+        filtered.map(pl => renderPlanCardHtml(pl, pl.cat)).join('');
+    }
+    function updateBuilder(field, val) {
+      BUILDER_STATE[field] = val;
+      renderNutBuilder();
+    }
+
+    function renderNutBuilder() {
+      const box = document.getElementById('nutViewBuilder');
+      if (!box) return;
+      const makeOpts = (arr, sel) => arr.map(item => '<option value="' + item + '"' + (item === sel ? ' selected' : '') + '>' + item + '</option>').join('');
+      let scheme = '';
+      if (BUILDER_STATE.goal === 'lose') {
+        scheme = '<b>Схема для снижения веса:</b> 3 приёма пищи (Белок + Овощи + Жиры), а <b>' + BUILDER_STATE.carb + '</b> добавляется только в 1–2 приёма (на завтрак и обед). Ужин — лёгкий белок и клетчатка.';
+      } else if (BUILDER_STATE.goal === 'keep') {
+        scheme = '<b>Схема для поддержания формы:</b> 3 полноценных приёма пищи со всеми 4 компонентами тарелки + 1 белково-фруктовый перекус днём.';
+      } else {
+        scheme = '<b>Схема для набора массы:</b> 4 приёма пищи со всеми 4 компонентами + увеличенная на 30% порция <b>' + BUILDER_STATE.protein + '</b> и <b>' + BUILDER_STATE.carb + '</b>.';
+      }
+
+      box.innerHTML =
+        '<div class="card">' +
+          '<div class="section-title" style="margin-bottom:4px;">Конструктор «Гарвардской тарелки»</div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">1/2 тарелки — овощи и клетчатка, 1/4 — белок, 1/4 — сложные углеводы + порция полезных жиров.</div>' +
+          '<div class="form-label">Ваша цель в конструкторе</div>' +
+          '<select class="input-field" onchange="updateBuilder(\'goal\', this.value)" style="margin-bottom:10px;">' +
+            '<option value="lose"' + (BUILDER_STATE.goal === 'lose' ? ' selected' : '') + '>Снижение веса</option>' +
+            '<option value="keep"' + (BUILDER_STATE.goal === 'keep' ? ' selected' : '') + '>Поддержание формы</option>' +
+            '<option value="gain"' + (BUILDER_STATE.goal === 'gain' ? ' selected' : '') + '>Набор мышечной массы</option>' +
+          '</select>' +
+          '<div class="form-label">1. Белки (основа сытости — 1/4 тарелки)</div>' +
+          '<select class="input-field" onchange="updateBuilder(\'protein\', this.value)" style="margin-bottom:10px;">' + makeOpts(PLATE_DB.proteins, BUILDER_STATE.protein) + '</select>' +
+          '<div class="form-label">2. Сложные углеводы (энергия — 1/4 тарелки)</div>' +
+          '<select class="input-field" onchange="updateBuilder(\'carb\', this.value)" style="margin-bottom:10px;">' + makeOpts(PLATE_DB.carbs, BUILDER_STATE.carb) + '</select>' +
+          '<div class="form-label">3. Полезные жиры (гормоны и кожа)</div>' +
+          '<select class="input-field" onchange="updateBuilder(\'fat\', this.value)" style="margin-bottom:10px;">' + makeOpts(PLATE_DB.fats, BUILDER_STATE.fat) + '</select>' +
+          '<div class="form-label">4. Клетчатка и овощи (работа ЖКТ — 1/2 тарелки)</div>' +
+          '<select class="input-field" onchange="updateBuilder(\'fiber\', this.value)" style="margin-bottom:12px;">' + makeOpts(PLATE_DB.fibers, BUILDER_STATE.fiber) + '</select>' +
+          '<div class="nut-block" style="background:#f2f6f4;border:1px solid rgba(15,61,46,0.14);margin-bottom:10px;">' +
+            '<span class="nut-label">Ваша собранная тарелка</span>' +
+            '<b>' + BUILDER_STATE.protein + '</b> + <b>' + BUILDER_STATE.carb + '</b> + <b>' + BUILDER_STATE.fat + '</b> + <b>' + BUILDER_STATE.fiber + '</b>' +
+          '</div>' +
+          '<div class="nut-block" style="background:#fcf8f0;border:1px solid #eadcb9;">' +
+            '<span class="nut-label" style="color:#9a6e17;">Автоматический расчёт режима</span>' + scheme +
+          '</div>' +
+        '</div>';
+    }
+
     function renderNutritionSection(state) {
       calcNutritionNorms();
       renderPlateChecklist();
-      const box = document.getElementById('nutritionPlansList');
-      const plans = state.nutritionPlans || new Array();
-      if (plans.length === 0) {
-        box.innerHTML = '<div class="card" style="color:var(--muted);font-size:13px;">Протоколы питания загружаются...</div>';
-        return;
-      }
-      box.innerHTML = plans.map(function(pl) {
-        return '<div class="card">' +
-        '<div class="preset-title" style="font-size:15px;margin-bottom:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9zm-9 11a9 9 0 0 0 18 0H3z"/></svg>' + pl.title + '</div>' +
-          '<div class="nut-block"><span class="nut-label">Ключевые особенности</span>' + pl.features + '</div>' +
-          '<div class="nut-block"><span class="nut-label">Пример меню на день</span>' + pl.menu + '</div>' +
-          '<div class="nut-block" style="background:#fcf9f0;border:1px solid #eadcb9;"><span class="nut-label" style="color:#9a6e17;">Рекомендуемая нутри-поддержка</span><b>' + pl.product + '</b> (приём в ' + pl.time + ')</div>' +
-          '<button type="button" class="btn btn-primary btn-sm" onclick="addNutritionSupport(\'' + pl.product.replace(/'/g, '') + '\', \'' + pl.time + '\', ' + pl.days + ', this)">+ Добавить поддержку в мои курсы</button>' +
-        '</div>';
-      }).join('');
+      renderNutQuiz();
+      renderNutCatalog();
+      renderNutBuilder();
     }
 
     async function addNutritionSupport(prodName, time, days, btn) {
