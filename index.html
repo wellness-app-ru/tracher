@@ -626,12 +626,6 @@
     function updateSlider(type, val) {
       val = Number(val);
       document.getElementById('val' + type).innerText = val + ' / 10';
-      const emojiEl = document.getElementById('emoji' + type);
-      if (type === 'Energy') {
-        emojiEl.innerText = val <= 3 ? '🪫' : (val <= 7 ? '⚡' : '🚀');
-      } else {
-        emojiEl.innerText = val <= 3 ? '🥱' : (val <= 7 ? '😴' : '✨');
-      }
     }
 
     function changeWater(delta) {
