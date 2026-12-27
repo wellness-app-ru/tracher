@@ -420,6 +420,7 @@
           <div class="stat-mini-val" id="normWaterVal">2.0 л (8 ст.)</div>
         </div>
       </div>
+        <button type="button" id="saveNutNormsBtn" class="btn btn-primary btn-sm" onclick="saveNutritionNorms()" style="width:100%;margin-top:12px;">Сохранить параметры</button>
     </div>
 
     <div class="section-head">
@@ -1135,8 +1136,33 @@
 
     let WATER_NORM_GLASSES = 8;
 
+    let NUT_NORMS_LOADED = false;
+    function saveNutritionNorms() {
+      const uid = (CURRENT_USER && CURRENT_USER.userId) ? CURRENT_USER.userId : 'default';
+      const w = document.getElementById('nutWeight').value;
+      const g = document.getElementById('nutGoal').value;
+      localStorage.setItem('nut_norms_' + uid, JSON.stringify({ weight: w, goal: g }));
+      calcNutritionNorms();
+      const btn = document.getElementById('saveNutNormsBtn');
+      if (btn) {
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2.5px;margin-right:5px;"><polyline points="20 6 9 17 4 12"/></svg>Сохранено!';
+        setTimeout(() => { btn.innerText = 'Сохранить параметры'; }, 2000);
+      }
+    }
+
     function calcNutritionNorms() {
-      const w = Math.max(35, Math.min(250, Number(document.getElementById('nutWeight').value || 65)));
+      if (!NUT_NORMS_LOADED) {
+        NUT_NORMS_LOADED = true;
+        const uid = (CURRENT_USER && CURRENT_USER.userId) ? CURRENT_USER.userId : 'default';
+        try {
+          const saved = JSON.parse(localStorage.getItem('nut_norms_' + uid) || 'null');
+          if (saved) {
+            if (saved.weight) document.getElementById('nutWeight').value = saved.weight;
+            if (saved.goal) document.getElementById('nutGoal').value = saved.goal;
+          }
+        } catch (e) {}
+      }
+      const w = Math.max(35, Math.min(250, Number(document.getElementById('nutWeight').value || 68)));
       const goal = document.getElementById('nutGoal').value;
       const pCoef = goal === 'loss' ? 1.5 : (goal === 'gain' ? 1.8 : 1.2);
       const proteinGrams = Math.round(w * pCoef);
