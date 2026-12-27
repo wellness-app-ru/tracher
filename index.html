@@ -751,6 +751,25 @@
       const energyData = chronological.map(function(l) { return Number(l.energy); });
       const sleepData = chronological.map(function(l) { return Number(l.sleep); });
       const waterData = chronological.map(function(l) { return Number(l.water || 0); });
+      if (typeof Chart === 'undefined') {
+        const box = document.querySelector('.chart-box');
+        if (box) {
+          const w = 300, h = 130, pad = 16;
+          const pts = (arr, color) => {
+            if (!arr.length) return '';
+            const step = arr.length > 1 ? (w - pad * 2) / (arr.length - 1) : 0;
+            const coords = arr.map((v, i) => (pad + i * step).toFixed(1) + ',' + (h - pad - (Math.min(10, Math.max(0, v)) / 10) * (h - pad * 2)).toFixed(1));
+            return arr.length > 1
+              ? '<polyline fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords.join(' ') + '"/>'
+              : '<circle cx="' + (w / 2) + '" cy="' + coords[0].split(',')[1] + '" r="4" fill="' + color + '"/>';
+          };
+          box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:150px;overflow:visible;">' +
+            pts(energyData, '#165b44') + pts(sleepData, '#c9962c') + pts(waterData, '#2b7bbb') +
+            '</svg><div style="display:flex;justify-content:center;gap:12px;font-size:11px;color:var(--muted);margin-top:4px;">' +
+            '<span><b style="color:#165b44;">●</b> Энергия</span><span><b style="color:#c9962c;">●</b> Сон</span><span><b style="color:#2b7bbb;">●</b> Вода</span></div>';
+        }
+        return;
+      }
       const ctx = document.getElementById('wellnessChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
       const grad = ctx.createLinearGradient(0, 0, 0, 190);
