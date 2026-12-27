@@ -754,18 +754,47 @@
       if (typeof Chart === 'undefined') {
         const box = document.querySelector('.chart-box');
         if (box) {
-          const w = 300, h = 130, pad = 16;
-          const pts = (arr, color) => {
-            if (!arr.length) return '';
-            const step = arr.length > 1 ? (w - pad * 2) / (arr.length - 1) : 0;
-            const coords = arr.map((v, i) => (pad + i * step).toFixed(1) + ',' + (h - pad - (Math.min(10, Math.max(0, v)) / 10) * (h - pad * 2)).toFixed(1));
-            return arr.length > 1
-              ? '<polyline fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords.join(' ') + '"/>'
-              : '<circle cx="' + (w / 2) + '" cy="' + coords[0].split(',')[1] + '" r="4" fill="' + color + '"/>';
+          const w = 310, h = 145, padL = 22, padR = 10, padT = 10, padB = 20;
+          const gw = w - padL - padR, gh = h - padT - padB;
+          const getXY = (arr) => arr.map((v, i) => ({
+            x: padL + (arr.length > 1 ? (i * gw) / (arr.length - 1) : gw / 2),
+            y: padT + gh - (Math.min(10, Math.max(0, v)) / 10) * gh
+          }));
+          const smoothPath = (pts) => {
+            if (!pts.length) return '';
+            if (pts.length === 1) return '';
+            let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+            for (let i = 0; i < pts.length - 1; i++) {
+              const xc = ((pts[i].x + pts[i + 1].x) / 2).toFixed(1);
+              const yc = ((pts[i].y + pts[i + 1].y) / 2).toFixed(1);
+              d += ' Q ' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1) + ', ' + xc + ' ' + yc;
+            }
+            const last = pts[pts.length - 1];
+            d += ' T ' + last.x.toFixed(1) + ' ' + last.y.toFixed(1);
+            return d;
           };
-          box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:150px;overflow:visible;">' +
-            pts(energyData, '#165b44') + pts(sleepData, '#c9962c') + pts(waterData, '#2b7bbb') +
-            '</svg><div style="display:flex;justify-content:center;gap:12px;font-size:11px;color:var(--muted);margin-top:4px;">' +
+          let grid = '';
+          [0, 5, 10].forEach(val => {
+            const y = (padT + gh - (val / 10) * gh).toFixed(1);
+            grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="rgba(15,61,46,0.08)" stroke-dasharray="3,3"/>' +
+                    '<text x="' + (padL - 5) + '" y="' + (Number(y) + 3) + '" font-size="9" fill="#6b7c74" text-anchor="end">' + val + '</text>';
+          });
+          const ePts = getXY(energyData), sPts = getXY(sleepData), wPts = getXY(waterData);
+          const ePath = smoothPath(ePts);
+          const area = ePts.length > 1 ? '<path d="' + ePath + ' L ' + ePts[ePts.length - 1].x.toFixed(1) + ' ' + (padT + gh) + ' L ' + ePts[0].x.toFixed(1) + ' ' + (padT + gh) + ' Z" fill="rgba(22,91,68,0.10)"/>' : '';
+          const dots = (pts, col) => pts.map(p => '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3" fill="#fff" stroke="' + col + '" stroke-width="2"/>').join('');
+          const xLabels = labels.map((lb, i) => {
+            if (labels.length > 6 && i % 2 !== 0 && i !== labels.length - 1) return '';
+            const x = padL + (labels.length > 1 ? (i * gw) / (labels.length - 1) : gw / 2);
+            return '<text x="' + x.toFixed(1) + '" y="' + (h - 3) + '" font-size="9" fill="#6b7c74" text-anchor="middle">' + lb + '</text>';
+          }).join('');
+          box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:165px;overflow:visible;">' +
+            grid + area +
+            '<path d="' + ePath + '" fill="none" stroke="#165b44" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="' + smoothPath(sPts) + '" fill="none" stroke="#c9962c" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="' + smoothPath(wPts) + '" fill="none" stroke="#2b7bbb" stroke-width="2.2" stroke-linecap="round"/>' +
+            dots(ePts, '#165b44') + dots(sPts, '#c9962c') + dots(wPts, '#2b7bbb') + xLabels +
+            '</svg><div style="display:flex;justify-content:center;gap:14px;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px;">' +
             '<span><b style="color:#165b44;">●</b> Энергия</span><span><b style="color:#c9962c;">●</b> Сон</span><span><b style="color:#2b7bbb;">●</b> Вода</span></div>';
         }
         return;
