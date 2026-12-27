@@ -1199,7 +1199,7 @@
       const icoMoon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
       const presetsByGoal = {
-        lose: [
+        loss: [
           icoSun + 'Белковый завтрак без сахара и сладкого',
           icoPlate + 'Обед по правилу тарелки (50% овощи)',
           icoLeaf + 'День без выпечки, снеков и фастфуда',
@@ -1218,7 +1218,7 @@
           icoMoon + 'Восстанавливающий приём пищи после нагрузки'
         ]
       };
-      const items = presetsByGoal[goal] || presetsByGoal.lose;
+      const items = presetsByGoal[goal] || presetsByGoal.loss;
       const key = 'plate_' + (LAST_STATE ? LAST_STATE.todayStr : 'today') + '_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
       const saved = JSON.parse(localStorage.getItem(key) || '[]');
       const scoreEl = document.getElementById('plateScore');
