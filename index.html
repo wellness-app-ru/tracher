@@ -977,14 +977,42 @@
     }
 
     async function removeCourse(rowIndex, btn) {
-      btn.disabled = true;
-      await callApi('deleteCourse', { rowIndex: rowIndex });
+      if (btn) btn.disabled = true;
+      if (LAST_STATE && Array.isArray(LAST_STATE.courses)) {
+        LAST_STATE.courses = LAST_STATE.courses.filter(c => Number(c.rowIndex) !== Number(rowIndex));
+        const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+        renderAll(LAST_STATE);
+      }
+      callApi('deleteCourse', { rowIndex: rowIndex }).then(() => {
+        if (LAST_STATE) {
+          const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+          try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+        }
+      });
     }
 
     async function checkCourse(rowIndex, btn) {
-      btn.disabled = true;
-      btn.innerText = 'Отмечаем...';
-      await callApi('markCourse', { rowIndex: rowIndex });
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Выполнено ✓';
+      }
+      if (LAST_STATE && Array.isArray(LAST_STATE.courses)) {
+        const item = LAST_STATE.courses.find(c => Number(c.rowIndex) === Number(rowIndex));
+        if (item) {
+          item.doneToday = true;
+          item.daysDone = (Number(item.daysDone) || 0) + 1;
+        }
+        const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+        renderAll(LAST_STATE);
+      }
+      callApi('markCourse', { rowIndex: rowIndex }).then(() => {
+        if (LAST_STATE) {
+          const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+          try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+        }
+      });
     }
 
     async function submitCheckIn() {
@@ -1529,11 +1557,22 @@
       }, 2500);
     }
     window.onload = async function() {
-      await loadExternalScripts();
       CURRENT_USER = await detectMaxUser();
+      const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (cached && cached.courses) {
+          LAST_STATE = cached;
+          renderAll(cached);
+        }
+      } catch (e) {}
+      loadExternalScripts();
       await callApi('getState');
+      if (LAST_STATE) {
+        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+      }
       const savedLocally = CURRENT_USER && localStorage.getItem('consent_ok_' + CURRENT_USER.userId) === '1';
-      if (!savedLocally && (!LAST_STATE || LAST_STATE.hasConsent !== true)) {
+      if (!savedLocally && (!LAST_STATE || !LAST_STATE.hasConsent)) {
         document.getElementById('consentOverlay').style.setProperty('display', 'flex', 'important');
       } else {
         document.getElementById('consentOverlay').style.setProperty('display', 'none', 'important');
