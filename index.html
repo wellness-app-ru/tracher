@@ -902,11 +902,13 @@
         return (c.category || 'Здоровье') === ACTIVE_CATEGORY;
       });
       const cBox = document.getElementById('coursesList');
-      if (catCourses.length === 0) {
+      if (ACTIVE_CATEGORY === 'Питание') {
+        cBox.innerHTML = '';
+      } else if (catCourses.length === 0) {
         const emptyText = ACTIVE_CATEGORY === 'Здоровье'
-          ? 'Нажмите «+ Настроить» сверху, чтобы выбрать программу здоровья'
-          : 'Выберите готовую программу красоты ниже или добавьте свой уход через «+ Настроить»';
-        cBox.innerHTML = '<div class="card" style="text-align:center;color:#61706a;font-size:13px;">' + emptyText + '</div>';
+          ? 'Нажмите «Настроить» сверху, чтобы выбрать программу здоровья'
+          : 'Выберите готовую программу красоты ниже или добавьте свой уход через «Настроить»';
+        cBox.innerHTML = '<div class="card" style="text-align:center;color:#61786e;font-size:13px;">' + emptyText + '</div>';
       } else {
         cBox.innerHTML = catCourses.map(function(c) {
           const pct = Math.min(100, Math.round((c.doneDays / c.totalDays) * 100));
