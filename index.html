@@ -478,47 +478,47 @@
             </div>
           </div>
 
-          <div class="form-row" style="margin-top:10px;">
+          <div class="form-row" style="margin-top:10px;align-items:end;">
             <div>
-              <label class="form-label">Витамин D, 25-OH (нг/мл)</label>
-              <input type="number" step="0.1" class="input-field" id="lab_vitd" placeholder="Норма: 30–100" style="margin-bottom:0;">
+              <label class="form-label">Витамин D (нг/мл)</label>
+              <input type="number" step="0.1" class="input-field" id="lab_vitd" placeholder="30–100" style="margin-bottom:0;">
             </div>
             <div>
               <label class="form-label">Ферритин (мкг/л)</label>
-              <input type="number" step="0.1" class="input-field" id="lab_ferritin" placeholder="Ж: 15–150 / М: 30–300" style="margin-bottom:0;">
+              <input type="number" step="0.1" class="input-field" id="lab_ferritin" placeholder="Ж 15–150 / М 30–300" style="margin-bottom:0;">
             </div>
           </div>
 
-          <div class="form-row" style="margin-top:10px;">
+          <div class="form-row" style="margin-top:10px;align-items:end;">
             <div>
               <label class="form-label">Гемоглобин (г/л)</label>
-              <input type="number" step="1" class="input-field" id="lab_hb" placeholder="Ж: 120–140 / М: 130–160" style="margin-bottom:0;">
+              <input type="number" step="1" class="input-field" id="lab_hb" placeholder="Ж 120–140 / М 130–160" style="margin-bottom:0;">
             </div>
             <div>
               <label class="form-label">Витамин B12 (пг/мл)</label>
-              <input type="number" step="1" class="input-field" id="lab_b12" placeholder="Норма: 190–900" style="margin-bottom:0;">
+              <input type="number" step="1" class="input-field" id="lab_b12" placeholder="190–900" style="margin-bottom:0;">
             </div>
           </div>
 
-          <div class="form-row" style="margin-top:10px;">
+          <div class="form-row" style="margin-top:10px;align-items:end;">
             <div>
               <label class="form-label">Магний (ммоль/л)</label>
-              <input type="number" step="0.01" class="input-field" id="lab_mg" placeholder="Норма: 0.70–1.05" style="margin-bottom:0;">
+              <input type="number" step="0.01" class="input-field" id="lab_mg" placeholder="0.70–1.05" style="margin-bottom:0;">
             </div>
             <div>
               <label class="form-label">Общий белок (г/л)</label>
-              <input type="number" step="0.1" class="input-field" id="lab_protein" placeholder="Норма: 65–85" style="margin-bottom:0;">
+              <input type="number" step="0.1" class="input-field" id="lab_protein" placeholder="65–85" style="margin-bottom:0;">
             </div>
           </div>
 
-          <div class="form-row" style="margin-top:10px;">
+          <div class="form-row" style="margin-top:10px;align-items:end;">
             <div>
-              <label class="form-label">Глюкоза натощак (ммоль/л)</label>
-              <input type="number" step="0.1" class="input-field" id="lab_glucose" placeholder="Норма: 3.9–5.5" style="margin-bottom:0;">
+              <label class="form-label">Глюкоза (ммоль/л)</label>
+              <input type="number" step="0.1" class="input-field" id="lab_glucose" placeholder="3.9–5.5" style="margin-bottom:0;">
             </div>
             <div>
               <label class="form-label">ТТГ (мМЕ/л)</label>
-              <input type="number" step="0.01" class="input-field" id="lab_tsh" placeholder="Норма: 0.40–4.00" style="margin-bottom:0;">
+              <input type="number" step="0.01" class="input-field" id="lab_tsh" placeholder="0.40–4.00" style="margin-bottom:0;">
             </div>
           </div>
 
@@ -1157,8 +1157,9 @@
       adminBox.style.setProperty('display', ADMIN_MODE ? 'block' : 'none', 'important');
 
       document.querySelector('.main-nav').style.setProperty('display', ADMIN_MODE ? 'none' : 'flex', 'important');
-      document.getElementById('sectionCoursesTitle').parentElement.parentElement.style.setProperty('display', ADMIN_MODE ? 'none' : 'grid', 'important');
-      document.getElementById('coursesList').style.display = ADMIN_MODE ? 'none' : 'block';
+      const hideTopAndCourses = (!ADMIN_MODE && (ACTIVE_CATEGORY === 'Питание' || ACTIVE_CATEGORY === 'Анализы'));
+      document.getElementById('sectionCoursesTitle').parentElement.parentElement.style.setProperty('display', (ADMIN_MODE || hideTopAndCourses) ? 'none' : 'grid', 'important');
+      document.getElementById('coursesList').style.display = (ADMIN_MODE || hideTopAndCourses) ? 'none' : 'block';
       document.getElementById('setupPanel').classList.remove('open');
 
       document.getElementById('healthExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Здоровье') ? 'block' : 'none';
