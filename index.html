@@ -751,7 +751,7 @@
       const energyData = chronological.map(function(l) { return Number(l.energy); });
       const sleepData = chronological.map(function(l) { return Number(l.sleep); });
       const waterData = chronological.map(function(l) { return Number(l.water || 0); });
-      if (typeof Chart === 'undefined') {
+      if (true) {
         const box = document.querySelector('.chart-box');
         if (box) {
           const w = 310, h = 145, padL = 22, padR = 10, padT = 10, padB = 20;
