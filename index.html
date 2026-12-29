@@ -793,16 +793,19 @@
             return '<text x="' + x.toFixed(1) + '" y="' + (h - 3) + '" font-size="9" fill="#6b7c74" text-anchor="middle">' + lb + '</text>';
           }).join('');
           box.style.minHeight = '190px';
-          box.innerHTML = '<style>@keyframes chartFadeIn{from{opacity:0;transform:translateY(4px) scale(0.99);}to{opacity:1;transform:translateY(0) scale(1);}}</style>' +
-            '<div style="animation:chartFadeIn 0.32s cubic-bezier(0.22,1,0.36,1);">' +
+          box.innerHTML = '<style>@keyframes chartGrowUp{0%{opacity:0.2;transform:scaleY(0.05);}100%{opacity:1;transform:scaleY(1);}}</style>' +
             '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:165px;overflow:visible;">' +
-            grid + area +
+            grid +
+            '<g style="transform-origin:50% ' + (padT + gh) + 'px;animation:chartGrowUp 0.45s cubic-bezier(0.22,1,0.36,1) forwards;">' +
+            area +
             '<path d="' + ePath + '" fill="none" stroke="#165b44" stroke-width="2.4" stroke-linecap="round"/>' +
             '<path d="' + smoothPath(sPts) + '" fill="none" stroke="#c9962c" stroke-width="2.2" stroke-linecap="round"/>' +
             '<path d="' + smoothPath(wPts) + '" fill="none" stroke="#2b7bbb" stroke-width="2.2" stroke-linecap="round"/>' +
-            dots(ePts, '#165b44') + dots(sPts, '#c9962c') + dots(wPts, '#2b7bbb') + xLabels +
+            dots(ePts, '#165b44') + dots(sPts, '#c9962c') + dots(wPts, '#2b7bbb') +
+            '</g>' +
+            xLabels +
             '</svg><div style="display:flex;justify-content:center;gap:14px;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px;">' +
-            '<span><b style="color:#165b44;">●</b> Энергия</span><span><b style="color:#c9962c;">●</b> Сон</span><span><b style="color:#2b7bbb;">●</b> Вода</span></div></div>';
+            '<span><b style="color:#165b44;">●</b> Энергия</span><span><b style="color:#c9962c;">●</b> Сон</span><span><b style="color:#2b7bbb;">●</b> Вода</span></div>';
         }
         return;
       }
