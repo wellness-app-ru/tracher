@@ -1320,16 +1320,6 @@
       }
     }, { passive: true });
 
-    window.onload = async function() {
-      await loadExternalScripts();
-      CURRENT_USER = await detectMaxUser();
-      await callApi('getState');
-      const savedLocally = CURRENT_USER && localStorage.getItem('consent_ok_' + CURRENT_USER.userId) === '1';
-      if (!savedLocally && LAST_STATE && LAST_STATE.hasConsent === false) {
-        document.getElementById('consentOverlay').style.setProperty('display', 'flex', 'important');
-      }
-    };
-
     let WATER_NORM_GLASSES = 8;
 
     let NUT_NORMS_LOADED = false;
@@ -1671,8 +1661,25 @@
       }, 2500);
     }
     window.onload = async function() {
+      try {
+        const lastUid = localStorage.getItem('last_active_uid');
+        const fastCache = lastUid ? JSON.parse(localStorage.getItem('tracker_cache_' + lastUid) || 'null') : null;
+        if (fastCache && fastCache.courses) {
+          LAST_STATE = fastCache;
+          renderAll(fastCache);
+        } else {
+          const sharedPresets = JSON.parse(localStorage.getItem('shared_presets_v1') || 'null');
+          if (sharedPresets && Array.isArray(sharedPresets)) {
+            LAST_STATE = { courses: [], presets: sharedPresets, recentLogs: [], labs: [], hasConsent: true };
+            renderAll(LAST_STATE);
+          }
+        }
+      } catch (e) {}
+
       CURRENT_USER = await detectMaxUser();
-      const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+      const uid = CURRENT_USER ? CURRENT_USER.userId : 'u';
+      try { localStorage.setItem('last_active_uid', uid); } catch (e) {}
+      const cacheKey = 'tracker_cache_' + uid;
       try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
         if (cached && cached.courses) {
@@ -1680,12 +1687,18 @@
           renderAll(cached);
         }
       } catch (e) {}
+
       loadExternalScripts();
       await callApi('getState');
       if (LAST_STATE) {
-        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE));
+          if (Array.isArray(LAST_STATE.presets) && LAST_STATE.presets.length) {
+            localStorage.setItem('shared_presets_v1', JSON.stringify(LAST_STATE.presets));
+          }
+        } catch (e) {}
       }
-      const savedLocally = CURRENT_USER && localStorage.getItem('consent_ok_' + CURRENT_USER.userId) === '1';
+      const savedLocally = CURRENT_USER && localStorage.getItem('consent_ok_' + uid) === '1';
       if (!savedLocally && (!LAST_STATE || !LAST_STATE.hasConsent)) {
         document.getElementById('consentOverlay').style.setProperty('display', 'flex', 'important');
       } else {
