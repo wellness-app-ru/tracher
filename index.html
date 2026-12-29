@@ -271,6 +271,10 @@
         <span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.15 1.85-1.02 2.97 1.07.08 2.17-.53 2.84-1.34z"/></svg></span>
         <span>Питание</span>
       </button>
+        <button type="button" class="main-tab" id="navLabs" onclick="switchMainCategory('Анализы')">
+          <span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.5 17A2.5 2.5 0 0 0 7.7 20.5h8.6A2.5 2.5 0 0 0 18.5 17L14 9.5V3"/><path d="M8.5 14h7"/></svg></span>
+          <span>Анализы</span>
+        </button>
     </div>
       <div style="display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:18px 2px 14px;">
         <div style="display:block;min-width:0;">
@@ -390,7 +394,7 @@
     </div>
     <div id="beautyDirectCatalog"></div>
   </div>
-    <!-- Раздел 3: Питание -->
+    <!-- Раздел 3:  -->
   <div id="nutritionExtras" style="display:none;">
     <div id="activeNutPlanCard"></div>
     <div class="section-head">
@@ -444,6 +448,92 @@
       <div id="nutViewCatalog" style="display:none;"></div>
       <div id="nutViewBuilder" style="display:none;"></div>
   </div>
+      <!-- Раздел 4: Анализы -->
+      <div id="labsExtras" style="display:none;">
+        <div class="card" style="background:#fcf8f0;border:1px solid #e5d2a3;padding:12px 14px;">
+          <div style="display:flex;align-items:flex-start;gap:9px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a6e17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div style="font-size:12px;line-height:1.45;color:#5f4611;">
+              <b>Информационно-справочный дневник:</b> предназначен исключительно для личного наблюдения за динамикой показателей. Не является медицинской услугой, не ставит диагнозы и не заменяет очную консультацию врача. Референсные интервалы в разных лабораториях могут отличаться.
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M9 3h6"/><path d="M10 3v6.5L5.5 17A2.5 2.5 0 0 0 7.7 20.5h8.6A2.5 2.5 0 0 0 18.5 17L14 9.5V3"/><path d="M8.5 14h7"/></svg>Внести результаты анализов</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Заполняйте только те показатели, которые есть в вашем лабораторном бланке — остальные поля можно оставить пустыми.</div>
+          <div class="form-row">
+            <div>
+              <label class="form-label">Дата сдачи</label>
+              <input type="date" class="input-field" id="labDateInput" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label class="form-label">Пол (для норм крови)</label>
+              <select class="input-field" id="labGenderInput" style="margin-bottom:0;text-align:left;">
+                <option value="female">Женский</option>
+                <option value="male">Мужской</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div>
+              <label class="form-label">Витамин D, 25-OH (нг/мл)</label>
+              <input type="number" step="0.1" class="input-field" id="lab_vitd" placeholder="Норма: 30–100" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label class="form-label">Ферритин (мкг/л)</label>
+              <input type="number" step="0.1" class="input-field" id="lab_ferritin" placeholder="Ж: 15–150 / М: 30–300" style="margin-bottom:0;">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div>
+              <label class="form-label">Гемоглобин (г/л)</label>
+              <input type="number" step="1" class="input-field" id="lab_hb" placeholder="Ж: 120–140 / М: 130–160" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label class="form-label">Витамин B12 (пг/мл)</label>
+              <input type="number" step="1" class="input-field" id="lab_b12" placeholder="Норма: 190–900" style="margin-bottom:0;">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div>
+              <label class="form-label">Магний (ммоль/л)</label>
+              <input type="number" step="0.01" class="input-field" id="lab_mg" placeholder="Норма: 0.70–1.05" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label class="form-label">Общий белок (г/л)</label>
+              <input type="number" step="0.1" class="input-field" id="lab_protein" placeholder="Норма: 65–85" style="margin-bottom:0;">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div>
+              <label class="form-label">Глюкоза натощак (ммоль/л)</label>
+              <input type="number" step="0.1" class="input-field" id="lab_glucose" placeholder="Норма: 3.9–5.5" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label class="form-label">ТТГ (мМЕ/л)</label>
+              <input type="number" step="0.01" class="input-field" id="lab_tsh" placeholder="Норма: 0.40–4.00" style="margin-bottom:0;">
+            </div>
+          </div>
+
+          <button type="button" id="saveLabBtn" class="btn btn-primary" onclick="submitLabResults()" style="width:100%;margin-top:14px;">Сохранить в дневник анализов</button>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Динамика и оценка по референсам</div>
+        </div>
+        <div id="labsHistoryBox"></div>
+
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.45;padding:4px 4px 12px;text-align:center;">
+          При выходе любых показателей за пределы лабораторных норм обратитесь к врачу (терапевту, гематологу или эндокринологу) для индивидуальной интерпретации.
+        </div>
+      </div>
     <!-- Скрытая Админ-панель (видна только администратору) -->
   <div id="adminView" style="display:none;">
     <div class="section-head">
@@ -576,13 +666,14 @@
       if (cat === 'Здоровье' && navBtns[0]) navBtns[0].classList.add('active');
       if (cat === 'Красота' && navBtns[1]) navBtns[1].classList.add('active');
       if (cat === 'Питание' && navBtns[2]) navBtns[2].classList.add('active');
+      if (cat === 'Анализы' && navBtns[3]) navBtns[3].classList.add('active');
       ACTIVE_CATEGORY = cat;
 
-      const isNut = (cat === 'Питание');
-      document.getElementById('sectionCoursesTitle').parentElement.style.display = isNut ? 'none' : 'flex';
+      const hideTop = (cat === 'Питание' || cat === 'Анализы');
+      document.getElementById('sectionCoursesTitle').parentElement.style.display = hideTop ? 'none' : 'flex';
       const setupBtn = document.getElementById('setupMainBtn');
       if (setupBtn) {
-        if (isNut) {
+        if (hideTop) {
           setupBtn.style.display = 'none';
         } else {
           setupBtn.style.display = 'inline-flex';
@@ -590,17 +681,19 @@
           setupBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Настроить';
         }
       }
-      document.getElementById('coursesList').style.display = isNut ? 'none' : 'block';
+
+      document.getElementById('coursesList').style.display = hideTop ? 'none' : 'block';
       document.getElementById('setupPanel').classList.remove('open');
 
-      if (!isNut) {
-        document.getElementById('sectionCoursesTitle').innerHTML = cat === 'Здоровье' ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px;"><path d="M10.5 20.5L20.5 10.5a4.95 4.95 0 1 0-7-7L3.5 13.5a4.95 4.95 0 1 0 7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>Мои программы' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>Мой бьюти-уход';
+      if (!hideTop) {
+        document.getElementById('sectionCoursesTitle').innerHTML = cat === 'Здоровье' ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Курсы здоровья' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px;"><path d="M12 3l1.9 5.8L20 10.7l-5 3.6 1.9 5.9L12 16.6l-4.9 3.6L9 14.3l-5-3.6 6.1-1.9L12 3z"/></svg>Программы красоты';
       }
       document.getElementById('healthExtras').style.display = cat === 'Здоровье' ? 'block' : 'none';
       document.getElementById('beautyExtras').style.display = cat === 'Красота' ? 'block' : 'none';
-      document.getElementById('nutritionExtras').style.display = isNut ? 'block' : 'none';
+      document.getElementById('nutritionExtras').style.display = cat === 'Питание' ? 'block' : 'none';
+      const labsEl = document.getElementById('labsExtras');
+      if (labsEl) labsEl.style.display = cat === 'Анализы' ? 'block' : 'none';
       document.getElementById('genderFilterBar').style.display = cat === 'Красота' ? 'flex' : 'none';
-      if (LAST_STATE) renderAll(LAST_STATE);
     }
 
     function setGenderFilter(g) {
@@ -908,7 +1001,7 @@
         return (c.category || 'Здоровье') === ACTIVE_CATEGORY;
       });
       const cBox = document.getElementById('coursesList');
-      if (ACTIVE_CATEGORY === 'Питание') {
+      if (ACTIVE_CATEGORY === 'Питание' || ACTIVE_CATEGORY === 'Анализы') {
         cBox.innerHTML = '';
       } else if (catCourses.length === 0) {
         const emptyText = ACTIVE_CATEGORY === 'Здоровье'
@@ -936,6 +1029,7 @@
       if (ACTIVE_CATEGORY === 'Здоровье') {
         renderAnalytics();
       renderNutritionSection(state);
+      renderLabsHistory(state);
       }
       const lBox = document.getElementById('logsList');
       const displayLogs = ALL_LOGS.slice(0, 5);
@@ -1070,6 +1164,8 @@
       document.getElementById('healthExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Здоровье') ? 'block' : 'none';
       document.getElementById('beautyExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Красота') ? 'block' : 'none';
       document.getElementById('nutritionExtras').style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Питание') ? 'block' : 'none';
+      const labsBox = document.getElementById('labsExtras');
+      if (labsBox) labsBox.style.display = (!ADMIN_MODE && ACTIVE_CATEGORY === 'Анализы') ? 'block' : 'none';
       document.getElementById('adminToggleBtn').innerText = ADMIN_MODE ? 'Режим клиента' : 'Админ';
       document.getElementById('consultLink').style.display = ADMIN_MODE ? 'none' : 'flex';
     }
@@ -1113,15 +1209,24 @@
       document.getElementById('admClientNoteInput').value = (client && client.note) ? client.note : '';
 
       const box = document.getElementById('admClientCoursesBox');
+      let labsHtml = '';
+      if (client && Array.isArray(client.labs) && client.labs.length > 0) {
+        const lastLab = client.labs[0];
+        const itemsHtml = formatLabBadgesHtml(lastLab.values || {}, lastLab.gender || 'female');
+        labsHtml = '<div style="margin-bottom:10px;padding:10px;background:#fcf8f0;border:1px solid #e5d2a3;border-radius:10px;">' +
+          '<div style="font-size:11.5px;font-weight:700;color:#8a6214;margin-bottom:6px;">Последние анализы клиента (' + lastLab.date + '):</div>' +
+          itemsHtml +
+        '</div>';
+      }
       if (!client || client.courses.length === 0) {
-        box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">У этого клиента пока нет активных программ</div>';
+        box.innerHTML = labsHtml + '<div style="font-size:12px;color:var(--muted);padding:6px 0;">У этого клиента пока нет активных программ</div>';
         return;
       }
-      box.innerHTML = '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Активные курсы клиента:</div>' +
+      box.innerHTML = labsHtml + '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Активные курсы клиента:</div>' +
         client.courses.map(function(c) {
-          return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f8faf8;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;">' +
-            '<div><b>' + c.name + '</b><br><span style="color:var(--muted);">' + c.category + ' • ' + c.time + ' • ' + c.doneDays + '/' + c.totalDays + ' дн.</span></div>' +
-            '<button type="button" class="del-course-btn" onclick="adminRemoveCourse(' + c.rowIndex + ', this)">✕</button>' +
+          return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f0f6f3;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;">' +
+            '<div><b>' + c.name + '</b><br><span style="color:var(--muted);">' + c.category + ' · ' + c.time + ' · ' + c.doneDays + ' / ' + c.totalDays + ' дн.</span></div>' +
+            '<button type="button" class="del-course-btn" onclick="adminRemoveCourse(' + c.rowIndex + ', this)">×</button>' +
           '</div>';
         }).join('');
     }
@@ -1339,7 +1444,7 @@
       { id: 'iifym', cat: 'Снижение веса', title: 'Гибкая диета (IIFYM 80/20)', features: 'Комфортный подсчет калорий без запретов: 80% рациона — цельные полезные блюда, 20% остается на любимые перекусы в рамках нормы.', menu: 'Завтрак: сырники из творога с ягодами; Обед: паста из твердых сортов с курицей и томатами; Перекус: протеиновый батончик; Ужин: салат с тунцом.', product: 'Сывороточный протеин / Клетчатка', time: '16:00', days: 30 },
       { id: 'ketolite', cat: 'Низкоуглеводные', title: 'Низкоуглеводное / Кето-лайт (LCHF)', features: 'Минимум быстрых углеводов и сахара (50–100 г углеводов/день), акцент на полезные жиры, рыбу, авокадо и зелень. Ровная энергия без сонливости.', menu: 'Завтрак: яйца с авокадо и зеленью; Обед: лосось/курица с брокколи на оливковом масле; Ужин: салат с морепродуктами.', product: 'Омега-3 Ультра / L-карнитин (жировой обмен)', time: '09:00', days: 30 },
       { id: 'keto', cat: 'Низкоуглеводные', title: 'Классическое Кето', features: 'Строгое ограничение углеводов (до 25–30 г/сутки), умеренный белок и акцент на жиры (70–75%) для запуска кетоза и стабильной сытости.', menu: 'Завтрак: яичница на сливочном масле с беконом и огурцом; Обед: скумбрия или свинина с салатом; Ужин: куриное бедро с цветной капустой в сливках.', product: 'Омега-3 Ультра / Электролиты (магний, калий)', time: '09:00', days: 21 },
-      { id: 'carnivore', cat: 'Низкоуглеводные', title: 'Карнивор (плотоядный рацион)', features: 'Питание исключительно продуктами животного происхождения без сахара, круп и овощей. Максимальная плотность нутриентов и минимум вздутий.', menu: 'Завтрак: омлет из 3–4 яиц на топленом масле; Обед: говяжий стейк или котлеты с печенью; Ужин: запеченный лосось или бульон с мясом.', product: 'Пищеварительные ферменты / Магний + Омега-3', time: '13:00', days: 14 },
+      { id: 'carnivore', cat: 'Низкоуглеводные', title: 'Карнивор (плотоядный рацион)', features: ' исключительно продуктами животного происхождения без сахара, круп и овощей. Максимальная плотность нутриентов и минимум вздутий.', menu: 'Завтрак: омлет из 3–4 яиц на топленом масле; Обед: говяжий стейк или котлеты с печенью; Ужин: запеченный лосось или бульон с мясом.', product: 'Пищеварительные ферменты / Магний + Омега-3', time: '13:00', days: 14 },
       { id: 'medit', cat: 'Энергия и сахар', title: 'Средиземноморский рацион', features: 'Баланс оливкового масла, жирной рыбы, клетчатки и легкого белка для энергии, здоровья сосудов и молодости кожи без жестких ограничений.', menu: 'Завтрак: цельнозерновой тост с творожным сыром и яйцом пашот; Обед: дорадо с киноа и греческим салатом; Ужин: тушеные овощи с креветками.', product: 'Омега-3 Ультра / Коллаген + Витамин С', time: '09:30', days: 30 },
       { id: 'lowgi', cat: 'Энергия и сахар', title: 'Контроль сахара (Low-GI / Без сахара)', features: 'Полный отказ от рафинированного сахара и белой муки. Стабильный уровень глюкозы без резких приступов голода и сонливости после еды.', menu: 'Завтрак: шакшука с зеленью и хлебцем; Обед: куриная грудка на гриле с бурым рисом и брокколи; Перекус: орехи и яблоко; Ужин: индейка на пару.', product: 'Хромлипаза / Природный инулиновый концентрат', time: '08:30', days: 30 },
       { id: 'detox', cat: 'Разгрузка ЖКТ', title: 'Детокс и разгрузка ЖКТ', features: 'Исключение сахара, выпечки, фастфуда и тяжелой жареной пищи на 14–30 дней. Тёплая вода и максимум растительной клетчатки.', menu: 'Завтрак: каша на воде с ягодами; Обед: овощной суп-пюре + паровая котлета; Ужин: тушёные овощи с белой рыбой.', product: 'Природный инулиновый концентрат / Лимфосан (очищение)', time: '08:30', days: 21 },
@@ -1586,6 +1691,107 @@
         document.getElementById('consentOverlay').style.setProperty('display', 'none', 'important');
       }
     };
+    const LAB_SPECS = [
+      { key: 'vitd', name: 'Витамин D (25-OH)', unit: 'нг/мл', minF: 30, maxF: 100, minM: 30, maxM: 100, lowHint: 'Ниже стандартного референса. Рекомендуется обсудить с врачом профилактический или восполняющий приём витамина D3.', highHint: 'Выше стандартного референса. Рекомендуется показать результат врачу и согласовать дозировки добавок.' },
+      { key: 'ferritin', name: 'Ферритин', unit: 'мкг/л', minF: 15, maxF: 150, minM: 30, maxM: 300, lowHint: 'Ниже лабораторного референса (маркер запасов железа). Рекомендуется очная консультация терапевта или гематолога.', highHint: 'Выше лабораторного референса. Рекомендуется обратиться к врачу для интерпретации в комплексе с другими показателями.' },
+      { key: 'hb', name: 'Гемоглобин', unit: 'г/л', minF: 120, maxF: 140, minM: 130, maxM: 160, lowHint: 'Ниже стандартного референса. Необходима консультация врача для уточнения причин.', highHint: 'Выше стандартного референса. Рекомендуется консультация врача и контроль питьевого режима.' },
+      { key: 'b12', name: 'Витамин B12', unit: 'пг/мл', minF: 190, maxF: 900, minM: 190, maxM: 900, lowHint: 'Ниже стандартного референса. Рекомендуется обсудить с врачом поддержку витаминами группы B.', highHint: 'Выше стандартного референса. Покажите результат врачу.' },
+      { key: 'mg', name: 'Магний', unit: 'ммоль/л', minF: 0.70, maxF: 1.05, minM: 0.70, maxM: 1.05, lowHint: 'Ниже стандартного референса. Возможна потребность в дополнительном поступлении магния — обсудите со специалистом.', highHint: 'Выше стандартного референса. Рекомендуется показать результат врачу.' },
+      { key: 'protein', name: 'Общий белок', unit: 'г/л', minF: 65, maxF: 85, minM: 65, maxM: 85, lowHint: 'Ниже стандартного референса. Обратите внимание на суточную норму белка в рационе и проконсультируйтесь с врачом.', highHint: 'Выше стандартного референса. Рекомендуется очная консультация терапевта.' },
+      { key: 'glucose', name: 'Глюкоза натощак', unit: 'ммоль/л', minF: 3.9, maxF: 5.5, minM: 3.9, maxM: 5.5, lowHint: 'Ниже стандартного референса. Рекомендуется консультация врача и контроль режима питания.', highHint: 'Выше стандартного референса. Обязательно обратитесь к терапевту или эндокринологу для дообследования.' },
+      { key: 'tsh', name: 'ТТГ', unit: 'мМЕ/л', minF: 0.40, maxF: 4.00, minM: 0.40, maxM: 4.00, lowHint: 'Ниже стандартного референса. Рекомендуется консультация эндокринолога.', highHint: 'Выше стандартного референса. Рекомендуется консультация эндокринолога.' }
+    ];
+
+    function evalLabItem(spec, rawVal, gender) {
+      const v = Number(rawVal);
+      const min = gender === 'male' ? spec.minM : spec.minF;
+      const max = gender === 'male' ? spec.maxM : spec.maxF;
+      if (v < min) return { status: 'low', label: 'Ниже референса (' + min + '–' + max + ')', color: '#b45309', bg: '#fef3c7', hint: spec.lowHint };
+      if (v > max) return { status: 'high', label: 'Выше референса (' + min + '–' + max + ')', color: '#b91c1c', bg: '#fee2e2', hint: spec.highHint };
+      return { status: 'ok', label: 'В пределах референса (' + min + '–' + max + ')', color: '#1b7a52', bg: '#e6f5ee', hint: '' };
+    }
+
+    function formatLabBadgesHtml(values, gender) {
+      let html = '';
+      LAB_SPECS.forEach(function(sp) {
+        if (values[sp.key] !== undefined && values[sp.key] !== '' && !isNaN(Number(values[sp.key]))) {
+          const ev = evalLabItem(sp, values[sp.key], gender);
+          html += '<div style="padding:7px 9px;border-radius:9px;background:' + ev.bg + ';margin-bottom:6px;font-size:12px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<b>' + sp.name + ': ' + values[sp.key] + ' ' + sp.unit + '</b>' +
+              '<span style="font-size:10.5px;font-weight:800;color:' + ev.color + ';">' + ev.label + '</span>' +
+            '</div>' +
+            (ev.hint ? '<div style="font-size:11.5px;color:#374151;margin-top:4px;line-height:1.35;">' + ev.hint + '</div>' : '') +
+          '</div>';
+        }
+      });
+      return html || '<div style="font-size:12px;color:var(--muted);">Нет заполненных показателей</div>';
+    }
+
+    function renderLabsHistory(state) {
+      const dateEl = document.getElementById('labDateInput');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      const box = document.getElementById('labsHistoryBox');
+      if (!box) return;
+      const labs = (state && Array.isArray(state.labs)) ? state.labs : [];
+      if (!labs.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Пока нет сохранённых бланков. Внесите результаты выше, чтобы отслеживать динамику.</div>';
+        return;
+      }
+      box.innerHTML = labs.map(function(entry) {
+        const gLabel = entry.gender === 'male' ? 'Муж. референсы' : 'Жен. референсы';
+        return '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+            '<b style="font-size:13.5px;color:var(--primary);">Бланк от ' + entry.date + '</b>' +
+            '<span style="font-size:11px;color:var(--muted);font-weight:600;">' + gLabel + '</span>' +
+          '</div>' +
+          formatLabBadgesHtml(entry.values || {}, entry.gender || 'female') +
+        '</div>';
+      }).join('');
+    }
+
+    async function submitLabResults() {
+      const rawDate = (document.getElementById('labDateInput').value || '').trim();
+      const fmtDate = rawDate ? rawDate.split('-').reverse().join('.') : new Date().toLocaleDateString('ru-RU');
+      const gender = document.getElementById('labGenderInput').value || 'female';
+      const values = {};
+      let hasAny = false;
+      LAB_SPECS.forEach(function(sp) {
+        const el = document.getElementById('lab_' + sp.key);
+        if (el && el.value.trim() !== '') {
+          values[sp.key] = Number(el.value.trim());
+          hasAny = true;
+        }
+      });
+      if (!hasAny) {
+        alert('Заполните хотя бы один показатель из вашего лабораторного бланка.');
+        return;
+      }
+      const btn = document.getElementById('saveLabBtn');
+      if (btn) { btn.disabled = true; btn.innerText = 'Сохраняем...'; }
+      const newEntry = { date: fmtDate, gender: gender, values: values };
+      if (LAST_STATE) {
+        if (!Array.isArray(LAST_STATE.labs)) LAST_STATE.labs = [];
+        LAST_STATE.labs.unshift(newEntry);
+        renderLabsHistory(LAST_STATE);
+        const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+      }
+      LAB_SPECS.forEach(function(sp) {
+        const el = document.getElementById('lab_' + sp.key);
+        if (el) el.value = '';
+      });
+      await callApi('saveLab', { labData: newEntry });
+      if (LAST_STATE) {
+        const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = 'Сохранено в дневник ✓';
+        setTimeout(function() { btn.innerText = 'Сохранить в дневник анализов'; }, 2000);
+      }
+    }
   </script>
 </body>
 </html>
