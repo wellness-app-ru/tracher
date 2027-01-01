@@ -694,12 +694,12 @@
       const labsEl = document.getElementById('labsExtras');
       if (labsEl) labsEl.style.display = cat === 'Анализы' ? 'block' : 'none';
       document.getElementById('genderFilterBar').style.display = cat === 'Красота' ? 'flex' : 'none';
+      LOCK_NAV_HIDE = true;
+      const navEl = document.querySelector('.main-nav');
+      if (navEl) navEl.classList.remove('nav-hidden');
+      setTimeout(function() { LOCK_NAV_HIDE = false; LAST_SCROLL_Y = window.scrollY || 0; }, 350);
       if (LAST_STATE) renderAll(LAST_STATE);
     }
-
-    function setGenderFilter(g) {
-      GENDER_FILTER = g;
-      document.getElementById('gAll').className = g === 'Все' ? 'g-btn active' : 'g-btn';
       document.getElementById('bgAll').className = g === 'Все' ? 'g-btn active' : 'g-btn';
       document.getElementById('gWomen').className = g === 'Женщинам' ? 'g-btn active' : 'g-btn';
       document.getElementById('bgWomen').className = g === 'Женщинам' ? 'g-btn active' : 'g-btn';
@@ -1331,8 +1331,9 @@
       await callApi('getState');
     }
     let LAST_SCROLL_Y = window.scrollY || 0;
+    let LOCK_NAV_HIDE = false;
     window.addEventListener('scroll', function() {
-      if (ADMIN_MODE) return;
+      if (ADMIN_MODE || LOCK_NAV_HIDE) return;
       const nav = document.querySelector('.main-nav');
       if (!nav) return;
       const currentY = window.scrollY || document.documentElement.scrollTop || 0;
