@@ -1869,7 +1869,6 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(autoText).catch(function() {});
       }
-      showCopyToast('Текст сообщения скопирован — вставьте его в открывшийся чат');
       setTimeout(function() {
         if (window.WebApp && typeof window.WebApp.openLink === 'function') {
           window.WebApp.openLink(url);
