@@ -700,6 +700,8 @@
       setTimeout(function() { LOCK_NAV_HIDE = false; LAST_SCROLL_Y = window.scrollY || 0; }, 350);
       if (LAST_STATE) renderAll(LAST_STATE);
     }
+    function setGenderFilter(g) {
+      GENDER_FILTER = g;
       document.getElementById('bgAll').className = g === 'Все' ? 'g-btn active' : 'g-btn';
       document.getElementById('gWomen').className = g === 'Женщинам' ? 'g-btn active' : 'g-btn';
       document.getElementById('bgWomen').className = g === 'Женщинам' ? 'g-btn active' : 'g-btn';
