@@ -563,7 +563,6 @@
           </div>
         </div>
           <button type="button" id="saveLabBtn" class="btn btn-primary" onclick="submitLabResults()" style="width:100%;margin-top:14px;">Сохранить в дневник анализов</button>
-        </div>
 
         <div class="section-head">
           <div class="section-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Динамика и оценка по референсам</div>
@@ -739,6 +738,7 @@
       const navEl = document.querySelector('.main-nav');
       if (navEl) navEl.classList.remove('nav-hidden');
       setTimeout(function() { LOCK_NAV_HIDE = false; LAST_SCROLL_Y = window.scrollY || 0; }, 350);
+      window.scrollTo({ top: 0, behavior: 'auto' });
       if (LAST_STATE) renderAll(LAST_STATE);
     }
     function setGenderFilter(g) {
