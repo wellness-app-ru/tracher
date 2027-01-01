@@ -522,6 +522,46 @@
             </div>
           </div>
 
+          <button type="button" id="toggleExtLabsBtn" onclick="toggleExtendedLabs()" style="width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px dashed #b9d4c7;background:#f4f8f6;color:#165b44;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span id="toggleExtLabsIco">+</span>
+            <span>Расширенный профиль (холестерин, печень, СРБ)</span>
+          </button>
+
+          <div id="extendedLabsBlock" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #e6efe9;">
+            <div class="form-row" style="align-items:end;">
+              <div>
+                <label class="form-label">Общий холестерин (ммоль/л)</label>
+                <input type="number" step="0.1" class="input-field" id="lab_chol" placeholder="3.0–5.2" style="margin-bottom:0;">
+              </div>
+              <div>
+                <label class="form-label">ЛПНП (ммоль/л)</label>
+                <input type="number" step="0.1" class="input-field" id="lab_ldl" placeholder="до 3.0" style="margin-bottom:0;">
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:10px;align-items:end;">
+              <div>
+                <label class="form-label">АЛТ (Ед/л)</label>
+                <input type="number" step="0.1" class="input-field" id="lab_alt" placeholder="Ж ≤31 / М ≤41" style="margin-bottom:0;">
+              </div>
+              <div>
+                <label class="form-label">АСТ (Ед/л)</label>
+                <input type="number" step="0.1" class="input-field" id="lab_ast" placeholder="Ж ≤31 / М ≤41" style="margin-bottom:0;">
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:10px;align-items:end;">
+              <div>
+                <label class="form-label">Билирубин общий (мкмоль/л)</label>
+                <input type="number" step="0.1" class="input-field" id="lab_bili" placeholder="3.4–20.5" style="margin-bottom:0;">
+              </div>
+              <div>
+                <label class="form-label">СРБ (мг/л)</label>
+                <input type="number" step="0.1" class="input-field" id="lab_crp" placeholder="до 5.0" style="margin-bottom:0;">
+              </div>
+            </div>
+          </div>
+        </div>
           <button type="button" id="saveLabBtn" class="btn btn-primary" onclick="submitLabResults()" style="width:100%;margin-top:14px;">Сохранить в дневник анализов</button>
         </div>
 
@@ -1753,6 +1793,23 @@
       { key: 'protein', name: 'Общий белок', unit: 'г/л', minF: 65, maxF: 85, minM: 65, maxM: 85, lowHint: 'Ниже стандартного референса. Обратите внимание на суточную норму белка в рационе и проконсультируйтесь с врачом.', highHint: 'Выше стандартного референса. Рекомендуется очная консультация терапевта.' },
       { key: 'glucose', name: 'Глюкоза натощак', unit: 'ммоль/л', minF: 3.9, maxF: 5.5, minM: 3.9, maxM: 5.5, lowHint: 'Ниже стандартного референса. Рекомендуется консультация врача и контроль режима питания.', highHint: 'Выше стандартного референса. Обязательно обратитесь к терапевту или эндокринологу для дообследования.' },
       { key: 'tsh', name: 'ТТГ', unit: 'мМЕ/л', minF: 0.40, maxF: 4.00, minM: 0.40, maxM: 4.00, lowHint: 'Ниже стандартного референса. Рекомендуется консультация эндокринолога.', highHint: 'Выше стандартного референса. Рекомендуется консультация эндокринолога.' }
+      ,{ key: 'chol', name: 'Общий холестерин', unit: 'ммоль/л', minF: 3.0, maxF: 5.2, minM: 3.0, maxM: 5.2, lowHint: 'Ниже стандартного референса. Рекомендуется консультация врача.', highHint: 'Выше стандартного референса. Рекомендуется обсудить с врачом питание и липидный профиль.' },
+      { key: 'ldl', name: 'ЛПНП', unit: 'ммоль/л', minF: 0, maxF: 3.0, minM: 0, maxM: 3.0, lowHint: '', highHint: 'Выше целевого референса (до 3.0). Рекомендуется консультация терапевта или кардиолога.' },
+      { key: 'alt', name: 'АЛТ', unit: 'Ед/л', minF: 0, maxF: 31, minM: 0, maxM: 41, lowHint: '', highHint: 'Выше лабораторного референса. Рекомендуется консультация врача для оценки функции печени.' },
+      { key: 'ast', name: 'АСТ', unit: 'Ед/л', minF: 0, maxF: 31, minM: 0, maxM: 41, lowHint: '', highHint: 'Выше лабораторного референса. Рекомендуется очная консультация врача.' },
+      { key: 'bili', name: 'Билирубин общий', unit: 'мкмоль/л', minF: 3.4, maxF: 20.5, minM: 3.4, maxM: 20.5, lowHint: '', highHint: 'Выше стандартного референса. Рекомендуется консультация терапевта или гастроэнтеролога.' },
+      { key: 'crp', name: 'С-реактивный белок (СРБ)', unit: 'мг/л', minF: 0, maxF: 5.0, minM: 0, maxM: 5.0, lowHint: '', highHint: 'Выше стандартного референса (маркер воспаления). Рекомендуется обратиться к врачу.' }
+    ];
+
+    function toggleExtendedLabs() {
+      const blk = document.getElementById('extendedLabsBlock');
+      const ico = document.getElementById('toggleExtLabsIco');
+      if (!blk) return;
+      const isOpen = blk.style.display === 'block';
+      blk.style.display = isOpen ? 'none' : 'block';
+      if (ico) ico.innerText = isOpen ? '+' : '−';
+    }
+
     ];
 
     function evalLabItem(spec, rawVal, gender) {
