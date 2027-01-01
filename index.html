@@ -694,6 +694,7 @@
       const labsEl = document.getElementById('labsExtras');
       if (labsEl) labsEl.style.display = cat === 'Анализы' ? 'block' : 'none';
       document.getElementById('genderFilterBar').style.display = cat === 'Красота' ? 'flex' : 'none';
+      if (LAST_STATE) renderAll(LAST_STATE);
     }
 
     function setGenderFilter(g) {
@@ -1120,17 +1121,46 @@
     async function submitCheckIn() {
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
-      btn.innerText = 'Сохраняем...';
-      await callApi('saveCheckIn', {
-        energy: document.getElementById('inEnergy').value,
-        sleep: document.getElementById('inSleep').value,
-        water: document.getElementById('inWater').value,
-        note: document.getElementById('inNote').value
-      });
+      const energyVal = Number(document.getElementById('inEnergy').value);
+      const sleepVal = Number(document.getElementById('inSleep').value);
+      const waterVal = Number(document.getElementById('inWater').value);
+      const noteVal = document.getElementById('inNote').value;
       document.getElementById('inNote').value = '';
+
+      if (LAST_STATE) {
+        if (!Array.isArray(LAST_STATE.recentLogs)) LAST_STATE.recentLogs = [];
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        LAST_STATE.recentLogs.unshift({
+          date: dd + '.' + mm + ' ' + hh + ':' + min,
+          energy: energyVal,
+          sleep: sleepVal,
+          water: waterVal,
+          note: noteVal
+        });
+        renderAll(LAST_STATE);
+        const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+        try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+      }
+
       btn.disabled = false;
-      btn.innerText = '✅ Запись сохранена!';
+      btn.innerText = 'Запись сохранена! ✓';
       setTimeout(function() { btn.innerText = 'Сохранить запись в дневник'; }, 2000);
+
+      callApi('saveCheckIn', {
+        energy: energyVal,
+        sleep: sleepVal,
+        water: waterVal,
+        note: noteVal
+      }).then(function() {
+        if (LAST_STATE) {
+          const cacheKey = 'tracker_cache_' + (CURRENT_USER ? CURRENT_USER.userId : 'u');
+          try { localStorage.setItem(cacheKey, JSON.stringify(LAST_STATE)); } catch (e) {}
+        }
+      });
     }
 
     function loadExternalScripts() {
